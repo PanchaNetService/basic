@@ -40,7 +40,7 @@ const inBatch = (s, v) => (!v ? true : v === "__none" ? !s.batch : s.batch === v
 function fillBatchFilters() {
   const list = [...new Set(students.map(batchOf).filter(Boolean))].sort(nat);
   const hasNone = students.some((s) => !s.batch);
-  for (const sel of [$("#batchFilter"), $("#resBatch")]) {
+  for (const sel of [$("#batchFilter"), $("#resBatch"), $("#aBatch")]) {
     const old = sel.value;
     sel.replaceChildren(el("option", { value: "" }, `সব ব্যাচ (${students.length} জন)`),
       ...list.map((b) => el("option", { value: b }, `ব্যাচ ${b} (${students.filter((s) => s.batch === b).length} জন)`)),
@@ -54,7 +54,8 @@ function fillBatchFilters() {
 let students = [];
 let byKey = new Map();
 let max = { mcq: 30, practical: 20, viva: 10 };
-let unsubStudents = null, unsubSettings = null;
+let unsubStudents = null, unsubSettings = null, unsubAdmit = null;
+let admitCfg = { inst: "", exam: "", date: "", venue: "", note: "পরীক্ষার হলে এই কার্ড সঙ্গে আনতে হবে। মোবাইল ফোন নিষিদ্ধ।" };
 let current = null;      // মার্ক ডায়ালগে খোলা স্টুডেন্ট
 let editing = null;      // এডিট করা স্টুডেন্ট
 let scanFlow = false;    // স্ক্যান থেকে এসেছে কি না
@@ -120,6 +121,9 @@ function subscribe() {
     byKey = new Map(students.map((s) => [s.id.toLowerCase(), s]));
     fillBatchFilters(); renderStudents(); renderResults();
   }, () => toast("ডাটা লোড করা যায়নি (অনুমতি বা নেট সমস্যা)।", true));
+  unsubAdmit = onSnapshot(doc(db, "settings", "admit"), (s) => {
+    if (s.exists()) { admitCfg = { ...admitCfg, ...s.data() }; fillAdmitInputs(); }
+  }, () => {});
   unsubSettings = onSnapshot(doc(db, "settings", "marks"), (s) => {
     if (s.exists()) max = { ...max, ...s.data() };
     fillMaxInputs(); renderStudents(); renderResults();
@@ -128,7 +132,8 @@ function subscribe() {
 function unsubscribe() {
   if (unsubStudents) unsubStudents();
   if (unsubSettings) unsubSettings();
-  unsubStudents = unsubSettings = null;
+  if (unsubAdmit) unsubAdmit();
+  unsubStudents = unsubSettings = unsubAdmit = null;
 }
 
 /* ---------- ট্যাব ---------- */
@@ -425,3 +430,54 @@ $("#exportBtn").addEventListener("click", () => {
 });
 
 fillMaxInputs();
+
+/* ---------- অ্যাডমিট কার্ড ---------- */
+const A = { inst: $("#aInst"), exam: $("#aExam"), date: $("#aDate"), venue: $("#aVenue"), note: $("#aNote") };
+function fillAdmitInputs() {
+  for (const k of Object.keys(A)) if (document.activeElement !== A[k]) A[k].value = admitCfg[k] ?? "";
+}
+function readAdmitInputs() {
+  const c = {};
+  for (const k of Object.keys(A)) c[k] = A[k].value.trim();
+  return c;
+}
+$("#aSave").addEventListener("click", async () => {
+  admitCfg = { ...admitCfg, ...readAdmitInputs() };
+  try { await setDoc(doc(db, "settings", "admit"), admitCfg); toast("তথ্য সেভ হয়েছে"); }
+  catch { toast("সেভ করা যায়নি।", true); }
+});
+function buildCard(s, cfg, qrBox) {
+  const row = (l, v) => (v ? el("div", {}, el("b", {}, l + ": "), v) : "");
+  return el("div", { class: "acard" },
+    el("div", { class: "ah" },
+      el("h4", {}, cfg.inst || "প্রতিষ্ঠানের নাম"),
+      cfg.exam ? el("p", { class: "ex" }, cfg.exam) : "",
+      el("span", { class: "tag" }, "ADMIT CARD • প্রবেশপত্র")),
+    el("div", { class: "abody" },
+      el("div", { class: "af" },
+        row("নাম", s.name), row("রোল", s.roll), row("ব্যাচ", s.batch), row("ক্লাস", s.class),
+        row("পিতার নাম", s.father), row("তারিখ ও সময়", cfg.date), row("কেন্দ্র", cfg.venue)),
+      qrBox),
+    cfg.note ? el("p", { class: "anote" }, cfg.note) : "",
+    el("div", { class: "asign" }, el("span", {}, "পরীক্ষার্থীর স্বাক্ষর"), el("span", {}, "কর্তৃপক্ষের স্বাক্ষর")));
+}
+$("#aGen").addEventListener("click", () => {
+  if (!window.QRCode) { toast("QR লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন।", true); return; }
+  const cfg = readAdmitInputs();
+  const rolls = $("#aRolls").value.split(/[,\s]+/).filter(Boolean).map((r) => sid(r).toLowerCase());
+  let list = students.filter((s) => inBatch(s, $("#aBatch").value));
+  if (rolls.length) list = list.filter((s) => rolls.includes(s.id.toLowerCase()));
+  const area = $("#cardsArea");
+  area.replaceChildren();
+  if (!list.length) { $("#aInfo").textContent = "কোনো স্টুডেন্ট পাওয়া যায়নি।"; $("#aPrint").hidden = true; return; }
+  const shown = list.slice(0, 200);
+  shown.forEach((s) => {
+    const qr = el("div", { class: "qr" });
+    area.append(buildCard(s, cfg, qr));
+    new QRCode(qr, { text: String(s.roll), width: 184, height: 184, correctLevel: QRCode.CorrectLevel.M });
+  });
+  $("#aInfo").textContent = `${shown.length} টি কার্ড তৈরি হয়েছে${list.length > shown.length ? " (প্রথম ২০০টি; বাকিদের জন্য ব্যাচ বা রোল বেছে নিন)" : ""}। প্রিন্ট করতে নিচের বাটন চাপুন — A4 পাতায় ৮টি করে কার্ড আসবে।`;
+  $("#aPrint").hidden = false;
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("#aPrint").addEventListener("click", () => window.print());

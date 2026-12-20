@@ -127,6 +127,29 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
       <p id="resStats" class="muted"></p>
       <div class="tablewrap"><table id="resTable"></table></div>
     </section>
+
+    <!-- অ্যাডমিট কার্ড -->
+    <section id="tab-admit" class="tab card glass" hidden>
+      <div class="noprint">
+        <h2>অ্যাডমিট কার্ড তৈরি</h2>
+        <p class="muted">প্রতিটি কার্ডে স্টুডেন্টের রোলের QR কোড থাকবে — স্ক্যান ট্যাব এটি সরাসরি পড়তে পারবে।</p>
+        <label>প্রতিষ্ঠানের নাম<input id="aInst" maxlength="100"></label>
+        <label>পরীক্ষার নাম<input id="aExam" maxlength="100" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬"></label>
+        <label>তারিখ ও সময়<input id="aDate" maxlength="100" placeholder="যেমন: ২৫ জানুয়ারি ২০২৭, সকাল ১০:০০"></label>
+        <label>কেন্দ্র / ভেন্যু<input id="aVenue" maxlength="100"></label>
+        <label>নির্দেশনা<textarea id="aNote" rows="3" maxlength="300"></textarea></label>
+        <div class="row"><button id="aSave" class="btn small">তথ্য সেভ রাখুন</button></div>
+        <h3 class="gap">কাদের কার্ড?</h3>
+        <select id="aBatch" aria-label="ব্যাচ"></select>
+        <label>নির্দিষ্ট রোল (ঐচ্ছিক, কমা দিয়ে আলাদা করুন)<input id="aRolls" placeholder="যেমন: 1001, 1002"></label>
+        <div class="row">
+          <button id="aGen" class="btn primary">কার্ড তৈরি করুন</button>
+          <button id="aPrint" class="btn" hidden>🖨 প্রিন্ট / PDF</button>
+        </div>
+        <p id="aInfo" class="muted"></p>
+      </div>
+      <div id="cardsArea"></div>
+    </section>
   </div>
 </main>
 
@@ -134,6 +157,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
   <button data-tab="scan" class="on">📷<span>স্ক্যান</span></button>
   <button data-tab="students">👥<span>স্টুডেন্ট</span></button>
   <button data-tab="upload">📥<span>আপলোড</span></button>
+  <button data-tab="admit">🪪<span>অ্যাডমিট</span></button>
   <button data-tab="results">📊<span>রেজাল্ট</span></button>
 </nav>
 
@@ -183,6 +207,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 <script>document.getElementById('credit-year').textContent = new Date().getFullYear();</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" defer></script>
 <script type="module" src="./script.js"></script>
 </body>
