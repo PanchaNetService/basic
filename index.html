@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>পরীক্ষার মার্ক এন্ট্রি</title>
+<meta name="description" content="অ্যাডমিট কার্ডের QR স্ক্যান করে স্টুডেন্টের MCQ, Practical ও Viva মার্ক এন্ট্রি করুন এবং Excel দিয়ে একসাথে স্টুডেন্ট আপলোড করুন।">
+<meta name="author" content="Arafat Ahmed">
+<meta name="copyright" content="Arafat Ahmed">
+<meta name="theme-color" content="#0b0b1a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="পরীক্ষার মার্ক এন্ট্রি">
+<meta property="og:description" content="অ্যাডমিট কার্ডের QR স্ক্যান করে MCQ, Practical ও Viva মার্ক এন্ট্রি করুন।">
+<meta property="og:site_name" content="মার্ক এন্ট্রি">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="Arafat Ahmed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>
+setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('loginErr'); if(e) e.textContent='অ্যাপের স্ক্রিপ্ট লোড হয়নি। ইন্টারনেট ও সাইটের লিংক (https) ঠিক আছে কি না দেখুন; ব্রাউজারে সাইট রিফ্রেশ করুন।'; } }, 5000);
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<header class="topbar glass">
+  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>মার্ক এন্ট্রি</h1></div>
+  <div class="top-actions">
+    <button id="installBtn" class="btn small" hidden>ইনস্টল</button>
+    <button id="themeBtn" class="btn small ghost" aria-label="থিম বদলান">◐</button>
+    <button id="logoutBtn" class="btn small ghost" hidden>লগআউট</button>
+  </div>
+</header>
+
+<main>
+  <!-- লগইন -->
+  <section id="loginView" class="card glass reveal in">
+    <h2>শিক্ষক লগইন</h2>
+    <p class="muted">Firebase-এ খোলা আপনার শিক্ষকের ইমেইল ও পাসওয়ার্ড দিন।</p>
+    <form id="loginForm" autocomplete="on">
+      <label>ইমেইল<input id="email" type="email" required autocomplete="username"></label>
+      <label>পাসওয়ার্ড<input id="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn primary" type="submit" id="loginBtn">লগইন</button>
+    </form>
+    <p id="loginErr" class="err" role="alert"></p>
+    <p class="muted small-note">অ্যাপ খুলতে হবে সাইটের লিংক (https://...) দিয়ে। ফোনের ফাইল থেকে index.html সরাসরি খুললে চলবে না।</p>
+  </section>
+
+  <!-- অ্যাপ -->
+  <div id="appView" hidden>
+
+    <!-- স্ক্যান -->
+    <section id="tab-scan" class="tab card glass">
+      <h2>অ্যাডমিট কার্ড স্ক্যান</h2>
+      <div class="scanbox">
+        <video id="video" playsinline muted></video>
+        <div class="frame"></div>
+        <div id="scanHint" class="scan-hint">ক্যামেরা বন্ধ আছে</div>
+      </div>
+      <div class="row">
+        <button id="scanBtn" class="btn primary">📷 স্ক্যান শুরু</button>
+        <button id="stopBtn" class="btn ghost" hidden>থামান</button>
+      </div>
+      <p id="scanMsg" class="muted"></p>
+      <div class="split"><span>অথবা রোল লিখে খুঁজুন</span></div>
+      <div class="row">
+        <input id="manualRoll" placeholder="রোল / আইডি" inputmode="text" aria-label="রোল">
+        <button id="manualBtn" class="btn">খুলুন</button>
+      </div>
+    </section>
+
+    <!-- স্টুডেন্ট -->
+    <section id="tab-students" class="tab card glass" hidden>
+      <div class="row between">
+        <h2>স্টুডেন্ট তালিকা</h2>
+        <button id="addStuBtn" class="btn primary small">＋ নতুন</button>
+      </div>
+      <select id="batchFilter" aria-label="ব্যাচ ফিল্টার"></select>
+      <input id="search" type="search" placeholder="নাম, রোল, ব্যাচ বা ক্লাস দিয়ে খুঁজুন" aria-label="খুঁজুন">
+      <p id="stuCount" class="muted"></p>
+      <div id="stuList" class="list"></div>
+    </section>
+
+    <!-- আপলোড -->
+    <section id="tab-upload" class="tab card glass" hidden>
+      <h2>Excel দিয়ে বাল্ক আপলোড</h2>
+      <ol class="steps">
+        <li>ডেমো ফাইলটি নামান ও নিজের স্টুডেন্টদের তথ্য বসান।</li>
+        <li>.xlsx ফাইল সিলেক্ট করুন।</li>
+        <li>প্রিভিউ দেখে "ইমপোর্ট করুন" চাপুন।</li>
+      </ol>
+      <a class="btn" href="student-demo.xlsx" download>⬇ ডেমো Excel নামান</a>
+      <label class="filebox">
+        <input id="xlsFile" type="file" accept=".xlsx,.xls,.csv">
+        <span>📄 Excel ফাইল বাছাই করুন</span>
+      </label>
+      <div id="upPreview" hidden>
+        <p id="upSummary" class="muted"></p>
+        <div class="tablewrap"><table id="upTable"></table></div>
+        <ul id="upErrors" class="errlist"></ul>
+        <button id="importBtn" class="btn primary">ইমপোর্ট করুন</button>
+      </div>
+      <p class="muted small-note">কলাম: Roll, Name, Batch, Class, Father, Mobile, MCQ, Practical, Viva (Batch, Class, Father, Mobile ও শেষ তিনটি ঐচ্ছিক)।</p>
+    </section>
+
+    <!-- রেজাল্ট -->
+    <section id="tab-results" class="tab card glass" hidden>
+      <h2>রেজাল্ট</h2>
+      <div class="maxrow">
+        <label>MCQ পূর্ণমান<input id="maxMcq" type="number" min="0" inputmode="decimal"></label>
+        <label>Practical পূর্ণমান<input id="maxPrac" type="number" min="0" inputmode="decimal"></label>
+        <label>Viva পূর্ণমান<input id="maxViva" type="number" min="0" inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <button id="saveMax" class="btn small">পূর্ণমান সেভ</button>
+        <button id="exportBtn" class="btn small primary">⬇ Excel এ নামান</button>
+      </div>
+      <select id="resBatch" aria-label="ব্যাচ ফিল্টার"></select>
+      <p id="resStats" class="muted"></p>
+      <div class="tablewrap"><table id="resTable"></table></div>
+    </section>
+  </div>
+</main>
+
+<nav id="bottomNav" class="bottomnav glass" hidden>
+  <button data-tab="scan" class="on">📷<span>স্ক্যান</span></button>
+  <button data-tab="students">👥<span>স্টুডেন্ট</span></button>
+  <button data-tab="upload">📥<span>আপলোড</span></button>
+  <button data-tab="results">📊<span>রেজাল্ট</span></button>
+</nav>
+
+<!-- মার্ক ডায়ালগ -->
+<dialog id="markDialog" class="glass">
+  <form method="dialog" id="markForm">
+    <h3 id="mkName"></h3>
+    <p id="mkInfo" class="muted"></p>
+    <label>MCQ <small id="mkMaxMcq"></small><input id="mkMcq" type="number" step="0.5" min="0" inputmode="decimal"></label>
+    <label>Practical <small id="mkMaxPrac"></small><input id="mkPrac" type="number" step="0.5" min="0" inputmode="decimal"></label>
+    <label>Viva <small id="mkMaxViva"></small><input id="mkViva" type="number" step="0.5" min="0" inputmode="decimal"></label>
+    <p class="total">মোট: <strong id="mkTotal">—</strong></p>
+    <p id="mkErr" class="err" role="alert"></p>
+    <div class="row">
+      <button type="button" id="mkSave" class="btn primary">সেভ করুন</button>
+      <button type="button" id="mkCancel" class="btn ghost">বাতিল</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- স্টুডেন্ট ডায়ালগ -->
+<dialog id="stuDialog" class="glass">
+  <form method="dialog" id="stuForm">
+    <h3 id="stuTitle">নতুন স্টুডেন্ট</h3>
+    <label>রোল / আইডি *<input id="fRoll" required maxlength="40"></label>
+    <label>নাম *<input id="fName" required maxlength="80"></label>
+    <label>ব্যাচ<input id="fBatch" list="batchList" maxlength="40" placeholder="যেমন: 1, 2, A"></label>
+    <datalist id="batchList"></datalist>
+    <label>ক্লাস<input id="fClass" maxlength="40"></label>
+    <label>পিতার নাম<input id="fFather" maxlength="80"></label>
+    <label>মোবাইল<input id="fMobile" inputmode="tel" maxlength="20"></label>
+    <p id="stuErr" class="err" role="alert"></p>
+    <div class="row">
+      <button type="button" id="stuSave" class="btn primary">সেভ</button>
+      <button type="button" id="stuDelete" class="btn danger" hidden>মুছুন</button>
+      <button type="button" id="stuCancel" class="btn ghost">বাতিল</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast glass" role="status" aria-live="polite"></div>
+
+<footer class="site-credit glass">
+  <p>Copyright © <span id="credit-year">2026</span> | All rights reserved.</p>
+  <p>Developed By - <a href="https://wa.me/8801786945337" target="_blank" rel="noopener noreferrer">Arafat Ahmed</a></p>
+</footer>
+<script>document.getElementById('credit-year').textContent = new Date().getFullYear();</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" defer></script>
+<script type="module" src="./script.js"></script>
+</body>
+</html>
