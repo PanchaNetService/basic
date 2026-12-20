@@ -1,6 +1,7 @@
-import { db, auth } from "./firebase-config.js";
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp, query, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { db, auth, firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut, getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp, query, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 window.__appReady = true;
 const $ = (s, r = document) => r.querySelector(s);
@@ -79,6 +80,9 @@ let rule = { pass: { mcq: 0, practical: 0, viva: 0 }, req: { mcq: false, practic
 let admitCfg = { inst: "", exam: "", date: "", venue: "", note: "Bring this card to the exam hall. Mobile phones are not allowed." };
 let unsubs = [];
 let current = null, editing = null, scanFlow = false;
+let role = null, usersList = [], selectMode = false, shownList = [];
+const selected = new Set();
+let secApp = null;
 
 const batchNames = () => [...new Set([...batchList.map((b) => b.name), ...students.map((s) => s.batch).filter(Boolean)])].sort(nat);
 const membersOf = (name) => students.filter((s) => s.batch === name);
@@ -160,12 +164,30 @@ $("#loginForm").addEventListener("submit", async (e) => {
   } finally { btn.disabled = false; }
 });
 $("#logoutBtn").addEventListener("click", () => signOut(auth));
-onAuthStateChanged(auth, (user) => {
-  const on = !!user;
-  $("#loginView").hidden = on; $("#appView").hidden = !on;
-  $("#bottomNav").hidden = !on; $("#logoutBtn").hidden = !on;
-  if (on) subscribe(); else { unsubscribe(); stopScan(); students = []; byKey = new Map(); batchList = []; batchMap = new Map(); }
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    unsubscribe(); stopScan(); role = null; delete document.body.dataset.role;
+    students = []; byKey = new Map(); batchList = []; batchMap = new Map(); usersList = [];
+    $("#loginView").hidden = false; $("#noRole").hidden = true; $("#appView").hidden = true;
+    $("#bottomNav").hidden = true; $("#logoutBtn").hidden = true; $("#roleChip").hidden = true;
+    return;
+  }
+  $("#loginView").hidden = true; $("#logoutBtn").hidden = false;
+  let r = null;
+  try { const snap = await getDoc(doc(db, "users", user.uid)); r = snap.exists() ? snap.data().role : null; } catch { r = null; }
+  if (r !== "admin" && r !== "editor") {
+    role = null; unsubscribe();
+    $("#appView").hidden = true; $("#bottomNav").hidden = true; $("#roleChip").hidden = true;
+    $("#myUid").textContent = user.uid; $("#noRole").hidden = false;
+    return;
+  }
+  role = r; document.body.dataset.role = r;
+  $("#roleChip").textContent = r === "admin" ? "Admin" : "Editor"; $("#roleChip").hidden = false;
+  $("#noRole").hidden = true; $("#appView").hidden = false; $("#bottomNav").hidden = false;
+  showTab("scan");
+  subscribe();
 });
+$("#copyUid").addEventListener("click", () => { navigator.clipboard?.writeText($("#myUid").textContent).then(() => toast("ID copied")).catch(() => {}); });
 function subscribe() {
   unsubscribe();
   const warn = () => toast("Could not load data (permission or network problem).", true);
@@ -173,6 +195,7 @@ function subscribe() {
     students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     students.sort((a, b) => (!a.batch !== !b.batch ? (a.batch ? -1 : 1) : nat(a.batch || "", b.batch || "") || nat(a.roll, b.roll)));
     byKey = new Map(students.map((s) => [s.id.toLowerCase(), s]));
+    for (const id of [...selected]) if (!students.some((s) => s.id === id)) selected.delete(id);
     renderAll();
   }, warn));
   unsubs.push(onSnapshot(collection(db, "batches"), (snap) => {
@@ -188,9 +211,15 @@ function subscribe() {
     }
     fillRuleInputs(); renderAll();
   }, () => {}));
-  unsubs.push(onSnapshot(doc(db, "settings", "admit"), (s) => {
-    if (s.exists()) { admitCfg = { ...admitCfg, ...s.data() }; fillAdmitInputs(); }
-  }, () => {}));
+  if (role === "admin") {
+    unsubs.push(onSnapshot(doc(db, "settings", "admit"), (s) => {
+      if (s.exists()) { admitCfg = { ...admitCfg, ...s.data() }; fillAdmitInputs(); }
+    }, () => {}));
+    unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+      usersList = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.email).localeCompare(String(b.email)));
+      renderUsers();
+    }, () => {}));
+  }
 }
 function unsubscribe() { unsubs.forEach((u) => u()); unsubs = []; }
 function renderAll() { fillBatchSelects(); renderStudents(); renderBatches(); renderResults(); if (attDlg.open) renderAtt(); }
@@ -425,29 +454,147 @@ function resultChip(s) {
   const txt = r.state === "pass" || r.state === "fail" ? `${STATE_TXT[r.state]} • Total ${fmt(t)}` : STATE_TXT[r.state];
   return el("span", { class: "chip " + STATE_CLS[r.state] }, txt);
 }
+function updSel() {
+  $("#selBar").hidden = !selectMode;
+  $("#selCount").textContent = `${selected.size} selected`;
+  $("#selToggle").textContent = selectMode ? "✕ Cancel" : "☑ Select";
+}
 function renderStudents() {
   const q = $("#search").value.trim().toLowerCase(), bf = $("#batchFilter").value;
   const list = students.filter((s) => inBatch(s, bf) && (!q || [s.roll, s.name, s.class, s.batch].join(" ").toLowerCase().includes(q)));
+  shownList = list;
   const cnt = new Map(); list.forEach((s) => cnt.set(s.batch || "", (cnt.get(s.batch || "") || 0) + 1));
   $("#stuCount").textContent = `${students.length} students${q || bf ? " • " + list.length + " shown" : ""}`;
   const box = $("#stuList"); box.replaceChildren();
   let lastB = null;
+  const admin = role === "admin";
   list.slice(0, 300).forEach((s) => {
     if ((s.batch || "") !== lastB) {
       lastB = s.batch || "";
       box.append(el("div", { class: "bhead" }, lastB ? "Batch " + lastB : "No batch", el("small", {}, cnt.get(lastB) + " students")));
     }
-    box.append(el("div", { class: "stu" },
+    const pick = selectMode && admin
+      ? el("input", { type: "checkbox", "aria-label": "Select " + s.name, ...(selected.has(s.id) ? { checked: "" } : {}),
+          onchange: (e) => { if (e.target.checked) selected.add(s.id); else selected.delete(s.id); updSel(); } })
+      : "";
+    const acts = selectMode ? "" : el("div", { class: "acts" },
+      el("button", { class: "btn small primary", onclick: () => openMarks(s, false, false) }, "Marks"),
+      admin ? el("button", { class: "btn small ghost", "aria-label": "Edit student", onclick: () => openStudent(s) }, "✎") : "");
+    box.append(el("div", { class: "stu" }, pick,
       el("div", { class: "info" }, el("b", {}, s.name),
         el("small", {}, `Roll ${s.roll}${s.class ? " • " + s.class : ""} `),
         s.present ? el("span", { class: "chip done" }, "Present ") : "", resultChip(s)),
-      el("div", { class: "acts" },
-        el("button", { class: "btn small primary", onclick: () => openMarks(s, false, false) }, "Marks"),
-        el("button", { class: "btn small ghost", "aria-label": "Edit student", onclick: () => openStudent(s) }, "✎"))));
+      acts));
   });
   if (list.length > 300) box.append(el("p", { class: "muted" }, "Showing the first 300. Use search to find a student."));
   if (!list.length) box.append(el("p", { class: "muted" }, "No students yet. Create a batch first, then add students or import an Excel file."));
+  updSel();
 }
+
+/* ---------- Selection, bulk delete (admin) ---------- */
+async function runBatches(items, build, size = 400) {
+  for (let i = 0; i < items.length; i += size) {
+    const wb = writeBatch(db);
+    items.slice(i, i + size).forEach((x) => build(wb, x));
+    await wb.commit();
+  }
+}
+const CLEAR = { mcq: null, pWord: null, pExcel: null, pPpt: null, practical: null, viva: null, total: null };
+const clearMarks = (list) => runBatches(list, (wb, s) => wb.set(doc(db, "students", s.id), { ...CLEAR, updatedAt: serverTimestamp() }, { merge: true }));
+const deleteStudents = (list) => runBatches(list, (wb, s) => {
+  wb.delete(doc(db, "students", s.id));
+  if (normMobile(s.mobile).length === 11) wb.delete(doc(db, "admitCards", cardId(s)));
+}, 200);
+const dz = $("#dzDialog");
+function confirmTyped(title, text) {
+  return new Promise((resolve) => {
+    $("#dzTitle").textContent = title; $("#dzText").textContent = text;
+    const inp = $("#dzInput"), ok = $("#dzOk");
+    inp.value = ""; ok.disabled = true;
+    inp.oninput = () => { ok.disabled = inp.value.trim() !== "DELETE"; };
+    ok.onclick = () => { dz.close(); resolve(true); };
+    $("#dzCancel").onclick = () => { dz.close(); resolve(false); };
+    dz.oncancel = () => resolve(false);
+    dz.showModal();
+  });
+}
+const picked = () => students.filter((s) => selected.has(s.id));
+$("#selToggle").addEventListener("click", () => { selectMode = !selectMode; selected.clear(); renderStudents(); });
+$("#selAll").addEventListener("click", () => { shownList.forEach((s) => selected.add(s.id)); renderStudents(); });
+$("#selNone").addEventListener("click", () => { selected.clear(); renderStudents(); });
+$("#selDelMarks").addEventListener("click", async () => {
+  const list = picked();
+  if (!list.length) { toast("Select at least one student.", true); return; }
+  if (!confirm(`Delete the marks of ${list.length} selected students? Attendance is kept.`)) return;
+  try { await clearMarks(list); toast(`🧹 Marks deleted for ${list.length} students`); selected.clear(); renderStudents(); }
+  catch { toast("Could not delete marks.", true); }
+});
+$("#selDelStu").addEventListener("click", async () => {
+  const list = picked();
+  if (!list.length) { toast("Select at least one student.", true); return; }
+  if (!(await confirmTyped(`Delete ${list.length} students?`, "The students, their marks and their issued admit cards will be removed permanently."))) return;
+  try { await deleteStudents(list); toast(`🗑 ${list.length} students deleted`); selected.clear(); selectMode = false; renderStudents(); }
+  catch { toast("Could not delete students.", true); }
+});
+
+/* ---------- Admin: danger zone & team ---------- */
+$("#dzMarks").addEventListener("click", async () => {
+  if (!(await confirmTyped("Delete ALL marks?", `Marks of all ${students.length} students will be cleared. Students and attendance stay.`))) return;
+  try { await clearMarks(students); toast("All marks deleted"); } catch { toast("Could not delete marks.", true); }
+});
+$("#dzAtt").addEventListener("click", async () => {
+  if (!(await confirmTyped("Reset ALL attendance?", "Everyone will go back to not-marked. Marks stay."))) return;
+  try {
+    await runBatches(students.filter((s) => s.present), (wb, s) => wb.set(doc(db, "students", s.id), { present: false, presentAt: null }, { merge: true }));
+    toast("Attendance reset");
+  } catch { toast("Could not reset attendance.", true); }
+});
+$("#dzStudents").addEventListener("click", async () => {
+  if (!(await confirmTyped("Delete ALL students?", `All ${students.length} students with their marks, attendance and issued admit cards will be removed. Batches stay.`))) return;
+  try { await deleteStudents(students); toast("All students deleted"); } catch { toast("Could not delete students.", true); }
+});
+$("#dzAll").addEventListener("click", async () => {
+  if (!(await confirmTyped("Delete EVERYTHING?", "All students, marks, attendance, batches and issued admit cards will be removed. Team accounts and settings stay."))) return;
+  try {
+    await deleteStudents(students);
+    await runBatches(batchList, (wb, b) => wb.delete(doc(db, "batches", sid(b.name))));
+    toast("Everything deleted");
+  } catch { toast("Could not delete everything.", true); }
+});
+function renderUsers() {
+  const box = $("#userList"); box.replaceChildren();
+  const me = auth.currentUser?.uid;
+  usersList.forEach((u) => box.append(el("div", { class: "urow" },
+    el("div", { class: "info" }, el("b", {}, u.email || u.id), el("small", { class: "muted" }, u.id === me ? "You" : "")),
+    el("span", { class: "chip " + (u.role === "admin" ? "done" : "") }, u.role === "admin" ? "Admin" : "Editor"),
+    u.id === me ? "" : el("button", { class: "btn small danger", onclick: async () => {
+      if (!confirm(`Remove ${u.email || "this user"}'s access?`)) return;
+      try { await deleteDoc(doc(db, "users", u.id)); toast("Access removed"); } catch { toast("Could not remove.", true); }
+    } }, "Remove"))));
+  if (!usersList.length) box.append(el("p", { class: "muted" }, "No team members yet."));
+}
+$("#uAdd").addEventListener("click", async () => {
+  const email = $("#uEmail").value.trim(), pw = $("#uPass").value, r = $("#uRole").value, msg = $("#uMsg"), btn = $("#uAdd");
+  msg.textContent = "";
+  if (!email || pw.length < 6) { msg.textContent = "Enter an email and a password of at least 6 characters."; return; }
+  btn.disabled = true;
+  try {
+    secApp = secApp || initializeApp(firebaseConfig, "secondary");
+    const sa = getAuth(secApp);
+    const cred = await createUserWithEmailAndPassword(sa, email, pw);
+    await setDoc(doc(db, "users", cred.user.uid), { email, role: r, createdAt: serverTimestamp() });
+    await signOut(sa);
+    $("#uEmail").value = ""; $("#uPass").value = "";
+    toast(`✅ ${r === "admin" ? "Admin" : "Editor"} account created`);
+  } catch (err) {
+    const c = err.code || "";
+    msg.textContent = c.includes("email-already-in-use") ? "This email already has an account. Use a different email."
+      : c.includes("weak-password") ? "Password is too weak."
+      : c.includes("invalid-email") ? "Invalid email address."
+      : c.includes("operation-not-allowed") ? "Sign-up is disabled in Firebase. Enable 'Create (sign-up)' under Authentication → Settings → User actions."
+      : "Could not create the account. " + (c ? "(" + c + ")" : "");
+  } finally { btn.disabled = false; }
+});
 
 /* ---------- Add / edit student (respects seat limit) ---------- */
 const stuDlg = $("#stuDialog");

@@ -288,3 +288,18 @@ dialog.sheet .btn{padding:10px 14px}
 #mkNote:empty,#mkErr:empty{display:none}
 #mkNote,#mkErr{margin:2px 0;min-height:0;font-size:.8rem}
 @media (max-height:620px){.subj.mini{padding:6px 8px;margin-bottom:6px}.sumbox{padding:6px 10px}}
+
+/* ---- v7: roles, selection, admin ---- */
+body[data-role="editor"] .admin-only{display:none!important}
+.bottomnav{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+.bottomnav::-webkit-scrollbar{display:none}
+.bottomnav button{flex:1 0 56px}
+.row.tight{margin:0;gap:6px}
+.uid{display:block;margin:8px 0;padding:10px;border-radius:12px;background:var(--field);word-break:break-all;font-size:.9rem}
+.selbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;margin:8px 0;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid var(--glass-border)}
+.selbar b{margin-right:auto}
+.stu .info{flex:1}
+.dz{display:grid;gap:8px}
+.urow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--glass-bg);border:1px solid var(--glass-border)}
+.urow .info{min-width:0;flex:1}
+.urow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -31,8 +31,9 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
 <header class="topbar glass">
-  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1><span class="ver">v6</span></div>
+  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1><span class="ver">v7</span></div>
   <div class="top-actions">
+    <span id="roleChip" class="ver" hidden></span>
     <button id="installBtn" class="btn small" hidden>Install</button>
     <button id="themeBtn" class="btn small ghost" aria-label="Toggle theme">◐</button>
     <button id="logoutBtn" class="btn small ghost" hidden>Log out</button>
@@ -51,6 +52,15 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     </form>
     <p id="loginErr" class="err" role="alert"></p>
     <p class="muted small-note">Open the app from its https:// link. Opening index.html directly from your phone storage will not work.</p>
+  </section>
+
+  <!-- Signed in but no role -->
+  <section id="noRole" class="card glass" hidden>
+    <h2>No access yet</h2>
+    <p class="muted">You are signed in, but your account has no role. Ask the admin to give you access and send them this ID:</p>
+    <code id="myUid" class="uid"></code>
+    <div class="row"><button id="copyUid" class="btn small">Copy ID</button></div>
+    <p class="muted small-note">First-time owner setup: Firebase Console → Firestore Database → start a collection named <b>users</b> → Document ID = the ID above → add field <b>role</b> (string) = <b>admin</b>. Then refresh this page.</p>
   </section>
 
   <div id="appView" hidden>
@@ -79,7 +89,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     </section>
 
     <!-- Batches -->
-    <section id="tab-batches" class="tab card glass" hidden>
+    <section id="tab-batches" class="tab card glass admin-only" hidden>
       <div class="row between">
         <h2>Batches</h2>
         <button id="addBatchBtn" class="btn primary small">＋ New batch</button>
@@ -92,16 +102,23 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     <section id="tab-students" class="tab card glass" hidden>
       <div class="row between">
         <h2>Students</h2>
-        <button id="addStuBtn" class="btn primary small">＋ Add student</button>
+        <span class="row tight"><button id="selToggle" class="btn small admin-only">☑ Select</button><button id="addStuBtn" class="btn primary small admin-only">＋ Add</button></span>
       </div>
       <select id="batchFilter" aria-label="Filter by batch"></select>
       <input id="search" type="search" placeholder="Search by name, roll, batch or class" aria-label="Search">
+      <div id="selBar" class="selbar" hidden>
+        <b id="selCount">0 selected</b>
+        <button id="selAll" class="btn small">Select all shown</button>
+        <button id="selNone" class="btn small ghost">Clear</button>
+        <button id="selDelMarks" class="btn small">🧹 Delete marks</button>
+        <button id="selDelStu" class="btn small danger">🗑 Delete students</button>
+      </div>
       <p id="stuCount" class="muted"></p>
       <div id="stuList" class="list"></div>
     </section>
 
     <!-- Excel import / export -->
-    <section id="tab-data" class="tab card glass" hidden>
+    <section id="tab-data" class="tab card glass admin-only" hidden>
       <h2>Excel import &amp; export</h2>
 
       <h3 class="gap">Import students</h3>
@@ -132,7 +149,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     </section>
 
     <!-- Admit cards (print) -->
-    <section id="tab-admit" class="tab card glass" hidden>
+    <section id="tab-admit" class="tab card glass admin-only" hidden>
       <div class="noprint">
         <h2>Admit cards</h2>
         <p class="muted">Set the card details and print them here. To let students download their own card, use <b>Issue admit</b> on the Batches tab.</p>
@@ -154,10 +171,33 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
       <div id="cardsArea"></div>
     </section>
 
+    <!-- Admin: team & danger zone -->
+    <section id="tab-admin" class="tab card glass admin-only" hidden>
+      <h2>Admin</h2>
+      <h3 class="gap">Team access</h3>
+      <p class="muted"><b>Admin</b> has full access. <b>Editor</b> can only scan, mark attendance and update results.</p>
+      <div id="userList" class="list"></div>
+      <h3 class="gap">Add a team member</h3>
+      <label>Email<input id="uEmail" type="email" autocomplete="off"></label>
+      <label>Password (at least 6 characters)<input id="uPass" type="password" autocomplete="new-password"></label>
+      <label>Role<select id="uRole"><option value="editor">Editor — results only</option><option value="admin">Admin — full access</option></select></label>
+      <div class="row"><button id="uAdd" class="btn primary block">Create account</button></div>
+      <p id="uMsg" class="err" role="alert"></p>
+
+      <h3 class="gap">Danger zone</h3>
+      <p class="muted">These actions cannot be undone. You will be asked to type DELETE to confirm. Tip: export to Excel first.</p>
+      <div class="dz">
+        <button id="dzMarks" class="btn">🧹 Delete all marks</button>
+        <button id="dzAtt" class="btn">↺ Reset all attendance</button>
+        <button id="dzStudents" class="btn danger">🗑 Delete all students</button>
+        <button id="dzAll" class="btn danger">☠ Delete everything</button>
+      </div>
+    </section>
+
     <!-- Results -->
     <section id="tab-results" class="tab card glass" hidden>
       <h2>Results</h2>
-      <details class="rules" id="rulesBox">
+      <details class="rules admin-only" id="rulesBox">
         <summary>⚙ Full marks &amp; pass conditions</summary>
         <h3 class="gap">Full marks</h3>
         <div id="fullMarks" class="fullgrid"></div>
@@ -170,18 +210,19 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
       <select id="resBatch" aria-label="Filter by batch"></select>
       <div id="resStats" class="stats"></div>
       <div class="tablewrap"><table id="resTable"></table></div>
-      <div class="row"><button id="exportBtn" class="btn primary block">⬇ Export results to Excel</button></div>
+      <div class="row admin-only"><button id="exportBtn" class="btn primary block">⬇ Export results to Excel</button></div>
     </section>
   </div>
 </main>
 
 <nav id="bottomNav" class="bottomnav glass" hidden>
   <button data-tab="scan" class="on">📷<span>Scan</span></button>
-  <button data-tab="batches">🗂<span>Batches</span></button>
+  <button data-tab="batches" class="admin-only">🗂<span>Batches</span></button>
   <button data-tab="students">👥<span>Students</span></button>
-  <button data-tab="data">📊<span>Excel</span></button>
-  <button data-tab="admit">🪪<span>Admit</span></button>
+  <button data-tab="data" class="admin-only">📊<span>Excel</span></button>
+  <button data-tab="admit" class="admin-only">🪪<span>Admit</span></button>
   <button data-tab="results">🏆<span>Results</span></button>
+  <button data-tab="admin" class="admin-only">🛡<span>Admin</span></button>
 </nav>
 
 <!-- Marks dialog -->
@@ -251,6 +292,18 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
       <button type="button" id="stuSave" class="btn primary">Save</button>
       <button type="button" id="stuDelete" class="btn danger" hidden>Delete</button>
       <button type="button" id="stuCancel" class="btn ghost">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dzDialog" class="glass">
+  <form method="dialog">
+    <h3 id="dzTitle"></h3>
+    <p id="dzText" class="muted"></p>
+    <label>Type <b>DELETE</b> to confirm<input id="dzInput" autocomplete="off"></label>
+    <div class="row">
+      <button type="button" id="dzOk" class="btn danger" disabled>Confirm</button>
+      <button type="button" id="dzCancel" class="btn ghost">Cancel</button>
     </div>
   </form>
 </dialog>

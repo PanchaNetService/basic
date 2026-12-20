@@ -1,17 +1,35 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // শিক্ষক/অ্যাডমিন (লগইন করা) — সব পড়া ও লেখা
-    match /students/{id} { allow read, write: if request.auth != null; }
-    match /batches/{id}  { allow read, write: if request.auth != null; }
-    match /settings/{id} { allow read, write: if request.auth != null; }
 
-    // স্টুডেন্ট পোর্টাল: কার্ডের আইডি (রোল-মোবাইল) জানা থাকলে একটি কার্ড পড়তে পারবে।
-    // তালিকা দেখা (list) বন্ধ, তাই কেউ সব কার্ড একসাথে নামাতে পারবে না।
+    // Role of the signed-in user, stored in users/{uid}.role = "admin" | "editor"
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin()  { return request.auth != null && me().role == 'admin'; }
+    function isEditor() { return request.auth != null && me().role == 'editor'; }
+
+    // Role records: everyone can read their own; only admins manage them
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Students: admin = everything. Editor = read, and update ONLY marks + attendance fields.
+    match /students/{id} {
+      allow read: if isAdmin() || isEditor();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isEditor() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['mcq', 'pWord', 'pExcel', 'pPpt', 'practical', 'viva', 'total', 'updatedAt', 'present', 'presentAt']));
+    }
+
+    match /batches/{id}  { allow read: if isAdmin() || isEditor(); allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if isAdmin() || isEditor(); allow write: if isAdmin(); }
+
+    // Student portal: a card can be fetched only if its id (roll-mobile) is known; listing is blocked.
     match /admitCards/{id} {
       allow get: if true;
       allow list: if false;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     match /{document=**} { allow read, write: if false; }
