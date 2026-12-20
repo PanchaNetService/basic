@@ -259,3 +259,32 @@ dialog.sheet{width:min(94vw,480px);max-height:92vh;overflow:auto}
 h3.gap{margin:18px 0 6px}
 
 .ver{font-size:.65rem;color:var(--muted);border:1px solid var(--glass-border);padding:0 7px;border-radius:99px}
+
+/* ---- v6: compact marks popup (no scrolling) ---- */
+dialog.sheet{width:min(94vw,400px);padding:12px 14px;max-height:96dvh}
+dialog.sheet .mk-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+dialog.sheet .avatar{width:38px;height:38px;border-radius:12px;font-size:1.1rem}
+dialog.sheet .mk-id{flex:1;min-width:0}
+dialog.sheet .mk-id h3{font-size:1rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog.sheet .mk-id p{margin:0;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.pbadge{border:0;font:inherit;font-size:.78rem;padding:6px 12px;cursor:pointer;color:var(--text);flex-shrink:0;white-space:nowrap}
+.mk-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.subj.mini{padding:8px 10px;margin-bottom:8px;border-radius:14px}
+.subj.mini .sj-top{font-size:.88rem;gap:6px}
+.subj.mini .st{margin-left:8px;font-size:.74rem;white-space:nowrap}
+.subj.mini .psub{margin:0 0 0 auto;font-size:.8rem;color:var(--muted);font-weight:500}
+.subj.mini .sj-in{margin-top:4px;gap:6px}
+.subj.mini .sj-in input{font-size:1.2rem;padding:6px 4px;border-radius:10px}
+.subj.mini .sj-in span{font-size:.8rem}
+.subj.mini .pgrid{gap:6px;margin-top:4px}
+.subj.mini .pgrid label{font-size:.72rem;color:var(--muted)}
+.subj.mini .pgrid input{font-size:1.1rem;padding:6px 2px;border-radius:10px;color:var(--text)}
+dialog.sheet .sumbox{padding:8px 12px;margin:0 0 6px;border-radius:14px}
+dialog.sheet .sumbox small{font-size:.72rem;color:var(--muted)}
+dialog.sheet .sumbox .big{font-size:1.25rem;line-height:1.1}
+dialog.sheet .badge{padding:5px 14px;font-size:.9rem}
+dialog.sheet .row{margin-top:6px}
+dialog.sheet .btn{padding:10px 14px}
+#mkNote:empty,#mkErr:empty{display:none}
+#mkNote,#mkErr{margin:2px 0;min-height:0;font-size:.8rem}
+@media (max-height:620px){.subj.mini{padding:6px 8px;margin-bottom:6px}.sumbox{padding:6px 10px}}

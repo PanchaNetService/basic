@@ -328,8 +328,8 @@ $("#manualRoll").addEventListener("keydown", (e) => { if (e.key === "Enter") { e
 /* ---------- Marks form ---------- */
 const markDlg = $("#markDialog");
 const mkIn = {};
-function numInput(key) {
-  const inp = el("input", { type: "number", step: "0.5", min: "0", inputmode: "decimal", "aria-label": key });
+function numInput(key, label) {
+  const inp = el("input", { type: "number", step: "0.5", min: "0", inputmode: "decimal", "aria-label": label });
   inp.value = isNum(current[key]) ? current[key] : "";
   inp.addEventListener("input", updMark);
   mkIn[key] = inp;
@@ -344,36 +344,27 @@ function openMarks(s, fromScan, autoPresent) {
   updPresence();
   const box = $("#mkSubjects");
   box.replaceChildren();
-  // MCQ
-  box.append(subjCard("mcq", "📝", "MCQ", el("div", { class: "sj-in" }, numInput("mcq"), el("span", {}, "/ " + max.mcq))));
-  // Practical (Word, Excel, PPT)
-  box.append(subjCard("practical", "🧪", "Practical",
-    el("div", { class: "pgrid" }, ...PARTS.map((p) =>
-      el("label", {}, p.label, numInput(p.k), el("small", { class: "muted" }, "/ " + max[p.mk])))),
-    el("p", { class: "psub", id: "psub" }, "")));
-  // Viva
-  box.append(subjCard("viva", "🎤", "Viva", el("div", { class: "sj-in" }, numInput("viva"), el("span", {}, "/ " + max.viva))));
+  const single = (k, icon, label) => el("div", { class: "subj mini", id: "sj-" + k },
+    el("div", { class: "sj-top" }, icon + " " + label, el("span", { class: "st", id: "st-" + k })),
+    el("div", { class: "sj-in" }, numInput(k, label), el("span", {}, "/ " + max[k])));
+  box.append(el("div", { class: "mk-two" }, single("mcq", "📝", "MCQ"), single("viva", "🎤", "Viva")));
+  box.append(el("div", { class: "subj mini", id: "sj-practical" },
+    el("div", { class: "sj-top" }, "🧪 Practical", el("span", { class: "psub", id: "psub" }), el("span", { class: "st", id: "st-practical" })),
+    el("div", { class: "pgrid" }, ...PARTS.map((p) => el("label", {}, `${p.label} /${max[p.mk]}`, numInput(p.k, p.label))))));
   $("#mkFull").textContent = " / " + fullTotal();
   $("#mkErr").textContent = "";
   updMark();
   markDlg.showModal();
   setTimeout(() => mkIn.mcq.focus(), 60);
 }
-function subjCard(k, icon, label, ...body) {
-  return el("div", { class: "subj", id: "sj-" + k },
-    el("div", { class: "sj-top" }, icon + " " + label, el("span", { class: "st", id: "st-" + k })),
-    ...body,
-    el("div", { class: "bar" }, el("i", { id: "bar-" + k })),
-    el("small", { id: "hint-" + k }, rule.req[k] ? `Pass mark ${rule.pass[k] || 0} (compulsory)` : ""));
-}
 function updPresence() {
   if (!current) return;
   const b = $("#mkPresent"), s = current;
-  b.textContent = s.present ? "✔ PRESENT" : isAbsent(s) ? "✖ ABSENT" : "Attendance not marked";
+  b.textContent = s.present ? "✔ Present" : isAbsent(s) ? "✖ Absent" : "Mark present";
   b.className = "pbadge " + (s.present ? "yes" : isAbsent(s) ? "no" : "");
-  $("#mkTogglePresent").textContent = s.present ? "Mark absent" : "Mark present";
+  b.title = s.present ? "Tap to mark absent" : "Tap to mark present";
 }
-$("#mkTogglePresent").addEventListener("click", async () => {
+$("#mkPresent").addEventListener("click", async () => {
   const s = current, to = !s.present;
   s.present = to; updPresence();
   try { await setDoc(doc(db, "students", s.id), { present: to, presentAt: to ? serverTimestamp() : null }, { merge: true }); }
@@ -386,26 +377,25 @@ function curRaw() {
 }
 function updMark() {
   const raw = curRaw(), v = valsOf(raw);
-  // bars and per-subject status
-  const set = (k, n, full, over) => {
-    $("#bar-" + k).style.width = n == null ? "0%" : Math.min(100, (n / (full || 1)) * 100) + "%";
+  const set = (k, n, over) => {
     let cls = "", txt = "";
-    if (over) { cls = "no"; txt = "Above full marks!"; }
-    else if (n != null && rule.req[k]) { const okk = n >= Number(rule.pass[k] || 0); cls = okk ? "ok" : "no"; txt = okk ? "✓ Pass" : "✕ Fail"; }
-    $("#st-" + k).textContent = txt; $("#st-" + k).className = "st " + cls; $("#sj-" + k).className = "subj " + cls;
+    if (over) { cls = "no"; txt = "Too high"; }
+    else if (rule.req[k]) {
+      if (n == null) txt = `min ${rule.pass[k] || 0}`;
+      else { const okk = n >= Number(rule.pass[k] || 0); cls = okk ? "ok" : "no"; txt = okk ? "✓ Pass" : "✕ Fail"; }
+    }
+    $("#st-" + k).textContent = txt; $("#st-" + k).className = "st " + cls; $("#sj-" + k).className = "subj mini " + cls;
   };
-  set("mcq", v.mcq, max.mcq, v.mcq != null && v.mcq > Number(max.mcq));
-  set("viva", v.viva, max.viva, v.viva != null && v.viva > Number(max.viva));
-  const partOver = PARTS.some((p) => raw[p.k] != null && raw[p.k] > Number(max[p.mk]));
-  set("practical", v.practical, fullOf("practical"), partOver);
-  $("#psub").textContent = `Practical total: ${fmt(v.practical)} / ${fullOf("practical")}`;
-  const t = totalOf(raw);
-  $("#mkTotal").textContent = fmt(t);
+  set("mcq", v.mcq, v.mcq != null && v.mcq > Number(max.mcq));
+  set("viva", v.viva, v.viva != null && v.viva > Number(max.viva));
+  set("practical", v.practical, PARTS.some((p) => raw[p.k] != null && raw[p.k] > Number(max[p.mk])));
+  $("#psub").textContent = `${fmt(v.practical)} / ${fullOf("practical")}`;
+  $("#mkTotal").textContent = fmt(totalOf(raw));
   const j = judge(v), badge = $("#mkResult");
   badge.textContent = j.state === "pending" ? "—" : STATE_TXT[j.state];
   badge.className = "badge " + (j.state === "pass" || j.state === "fail" ? j.state : "");
   const why = j.failed.map((k) => SUBJ.find((x) => x.k === k).label);
-  $("#mkNote").textContent = j.state === "fail" ? (why.length ? "Failed in: " + why.join(", ") : `Total is below the pass total of ${rule.total}.`) : "";
+  $("#mkNote").textContent = j.state === "fail" ? (why.length ? "Failed in: " + why.join(", ") : `Below the pass total of ${rule.total}.`) : "";
 }
 $("#mkCancel").addEventListener("click", () => { markDlg.close(); if (scanFlow) startScan(); });
 markDlg.addEventListener("cancel", () => { if (scanFlow) setTimeout(startScan, 0); });

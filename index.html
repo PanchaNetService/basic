@@ -31,7 +31,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
 <header class="topbar glass">
-  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1><span class="ver">v5</span></div>
+  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1><span class="ver">v6</span></div>
   <div class="top-actions">
     <button id="installBtn" class="btn small" hidden>Install</button>
     <button id="themeBtn" class="btn small ghost" aria-label="Toggle theme">◐</button>
@@ -190,20 +190,17 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     <div class="mk-head">
       <div class="avatar" id="mkAv"></div>
       <div class="mk-id"><h3 id="mkName"></h3><p id="mkInfo" class="muted"></p></div>
-    </div>
-    <div class="presence">
-      <span id="mkPresent" class="pbadge"></span>
-      <button type="button" id="mkTogglePresent" class="btn small ghost"></button>
+      <button type="button" id="mkPresent" class="pbadge" aria-label="Toggle attendance"></button>
     </div>
     <div id="mkSubjects"></div>
     <div class="sumbox">
-      <div><small>Grand total</small><div class="big"><strong id="mkTotal">—</strong><span id="mkFull"></span></div></div>
+      <div><small>Total</small><div class="big"><strong id="mkTotal">—</strong><span id="mkFull"></span></div></div>
       <span id="mkResult" class="badge"></span>
     </div>
     <p id="mkNote" class="muted small-note"></p>
     <p id="mkErr" class="err" role="alert"></p>
     <div class="row">
-      <button type="button" id="mkSave" class="btn primary grow">✔ Save marks</button>
+      <button type="button" id="mkSave" class="btn primary grow">✔ Save</button>
       <button type="button" id="mkCancel" class="btn ghost">Cancel</button>
     </div>
   </form>
