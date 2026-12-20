@@ -1,28 +1,14 @@
-# পরীক্ষার মার্ক এন্ট্রি (PWA)
+# Exam Marks Entry (PWA)
 
-## সেটআপ (একবারই)
-1. Firebase Console → নতুন প্রজেক্ট → Firestore Database তৈরি করুন।
-2. Authentication → Sign-in method → Email/Password চালু করুন। Users ট্যাবে নিজের (শিক্ষকের) ইমেইল+পাসওয়ার্ড দিয়ে ইউজার যোগ করুন।
-   Authentication → Settings → User actions থেকে "Enable create (sign-up)" বন্ধ রাখুন।
-3. Project settings → Your apps → Web app থেকে config কপি করে `firebase-config.js` এ বসান।
-4. Firestore → Rules এ `firestore.rules` ফাইলের লেখা পেস্ট করে Publish করুন।
-5. Authentication → Settings → Authorized domains এ আপনার `username.github.io` / Netlify ডোমেইন যোগ করুন।
-6. ফোল্ডারটি GitHub Pages বা Netlify তে আপলোড করুন (HTTPS লাগবে, নইলে ক্যামেরা চলবে না)।
+## One-time setup
+1. Firebase Console: create Firestore Database; enable Authentication -> Email/Password; add your teacher user; turn off sign-up.
+2. Paste `firestore.rules` into Firestore -> Rules and Publish.
+3. Add your site domain to Authentication -> Settings -> Authorized domains.
+4. Host this folder on GitHub Pages or Netlify (HTTPS is required for the camera).
 
-## ফোনে ইনস্টল
-- Android Chrome: মেনু → "Install app" / "Add to Home screen"
-- iPhone Safari: Share → "Add to Home Screen"
-
-## অ্যাডমিট কার্ড
-অ্যাডমিট কার্ডে এমন QR/বারকোড থাকতে হবে যার ভেতরের লেখা স্টুডেন্টের Roll। (Roll, `?roll=১০০১` বা JSON `{"roll":"1001"}` — তিনটিই চলবে।)
-
-## অ্যাডমিট কার্ড তৈরি
-"অ্যাডমিট" ট্যাবে প্রতিষ্ঠান/পরীক্ষার তথ্য দিয়ে ব্যাচ বা রোল বেছে "কার্ড তৈরি করুন" চাপুন। প্রতিটি কার্ডের QR-এ স্টুডেন্টের Roll থাকে। "প্রিন্ট / PDF" চেপে প্রিন্টার বা "Save as PDF" বেছে নিন (A4 তে ৮টি করে কার্ড)।
-
-## ব্যাচ, হাজিরা ও ইস্যু (নতুন)
-1. "ব্যাচ" ট্যাবে ব্যাচ খুলুন: নাম, মোট সিট, পরীক্ষার তারিখ। সিট ভরলে নতুন স্টুডেন্ট যোগ/আপলোড আটকে যায়।
-2. স্টুডেন্ট যোগ করুন (এক এক করে বা Excel)।
-3. ব্যাচের "📢 অ্যাডমিট ইস্যু" চাপুন (আগে "অ্যাডমিট" ট্যাবে প্রতিষ্ঠানের তথ্য সেভ করুন)। তখন স্টুডেন্ট পোর্টাল (আলাদা সাইট) থেকে রোল+মোবাইল দিয়ে কার্ড নামাতে পারবে।
-4. পরীক্ষার দিন স্ক্যান ট্যাবে "✅ হাজিরা" মোডে QR স্ক্যান করলে অটো উপস্থিত। পরীক্ষার তারিখ থেকে যারা স্ক্যান হয়নি তারা "অনুপস্থিত" দেখাবে।
-5. রেজাল্ট ট্যাবের "⚙ পূর্ণমান ও পাশের শর্ত" এ বিষয়ভিত্তিক পাশ নম্বর ও টিক (ফেল করলে মোট ফেল) দিন।
-6. firestore.rules আবার Firebase-এ Publish করতে ভুলবেন না (batches ও admitCards যোগ হয়েছে)।
+## Workflow
+1. Batches tab: create batches with seats and exam date.
+2. Add students one by one or import Excel (Excel tab, demo template included).
+3. Batches tab -> "Issue admit" lets students download cards from the separate student portal.
+4. Exam day: Scan tab. Each scan beeps, marks the student Present and opens the marks form (MCQ, Practical = Word + Excel + PPT, Viva).
+5. Results tab: set full marks and pass conditions (tick = compulsory subject), view Pass/Fail/Absent, export to Excel.

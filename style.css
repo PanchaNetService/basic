@@ -23,7 +23,7 @@
 html{scroll-behavior:smooth}
 body{
   margin:0;min-height:100vh;display:flex;flex-direction:column;
-  font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color:var(--text);
   background:
     radial-gradient(60rem 40rem at 10% -10%, color-mix(in srgb, var(--accent) 35%, transparent), transparent),
@@ -241,3 +241,19 @@ dialog.sheet{width:min(94vw,480px);max-height:92vh;overflow:auto}
 .badge.fail{background:var(--danger);color:#fff}
 .attlist .stu{padding:8px 10px}
 .attsec{margin:8px 0 0;font-weight:700}
+
+/* ---- v4: English UI, practical parts, presence ---- */
+.block{width:100%}
+.tick.plain{background:var(--field);margin-top:12px}
+.presence{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pbadge{padding:7px 16px;border-radius:99px;font-weight:700;background:var(--field);letter-spacing:.03em}
+.pbadge.yes{background:var(--ok);color:#fff}
+.pbadge.no{background:#f59e0b;color:#111}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pgrid label{margin:0;font-size:.82rem;font-weight:600;text-align:center}
+.pgrid input{font-size:1.25rem;font-weight:700;text-align:center;padding:10px 4px}
+.pgrid small{display:block;text-align:center;margin-top:2px}
+.psub{margin:8px 0 2px;font-size:.9rem;color:var(--muted)}
+.fullgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.fullgrid label{margin:0;font-size:.82rem}
+h3.gap{margin:18px 0 6px}

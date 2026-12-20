@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>পরীক্ষার মার্ক এন্ট্রি</title>
-<meta name="description" content="অ্যাডমিট কার্ডের QR স্ক্যান করে স্টুডেন্টের MCQ, Practical ও Viva মার্ক এন্ট্রি করুন এবং Excel দিয়ে একসাথে স্টুডেন্ট আপলোড করুন।">
+<title>Exam Marks Entry</title>
+<meta name="description" content="Scan admit card QR codes to mark attendance and enter MCQ, Practical (Word, Excel, PPT) and Viva marks. Import and export students with Excel.">
 <meta name="author" content="Arafat Ahmed">
 <meta name="copyright" content="Arafat Ahmed">
 <meta name="theme-color" content="#0b0b1a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="পরীক্ষার মার্ক এন্ট্রি">
-<meta property="og:description" content="অ্যাডমিট কার্ডের QR স্ক্যান করে MCQ, Practical ও Viva মার্ক এন্ট্রি করুন।">
-<meta property="og:site_name" content="মার্ক এন্ট্রি">
+<meta property="og:title" content="Exam Marks Entry">
+<meta property="og:description" content="Scan admit cards, mark attendance and enter exam marks.">
+<meta property="og:site_name" content="Exam Marks Entry">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="Arafat Ahmed">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,227 +21,239 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>
-setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('loginErr'); if(e) e.textContent='অ্যাপের স্ক্রিপ্ট লোড হয়নি। ইন্টারনেট ও সাইটের লিংক (https) ঠিক আছে কি না দেখুন; ব্রাউজারে সাইট রিফ্রেশ করুন।'; } }, 5000);
+setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('loginErr'); if(e) e.textContent='The app script did not load. Check your internet connection, open the site through its https:// link and refresh.'; } }, 5000);
 </script>
-<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
 <header class="topbar glass">
-  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>মার্ক এন্ট্রি</h1></div>
+  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1></div>
   <div class="top-actions">
-    <button id="installBtn" class="btn small" hidden>ইনস্টল</button>
-    <button id="themeBtn" class="btn small ghost" aria-label="থিম বদলান">◐</button>
-    <button id="logoutBtn" class="btn small ghost" hidden>লগআউট</button>
+    <button id="installBtn" class="btn small" hidden>Install</button>
+    <button id="themeBtn" class="btn small ghost" aria-label="Toggle theme">◐</button>
+    <button id="logoutBtn" class="btn small ghost" hidden>Log out</button>
   </div>
 </header>
 
 <main>
-  <!-- লগইন -->
-  <section id="loginView" class="card glass reveal in">
-    <h2>শিক্ষক লগইন</h2>
-    <p class="muted">Firebase-এ খোলা আপনার শিক্ষকের ইমেইল ও পাসওয়ার্ড দিন।</p>
+  <!-- Login -->
+  <section id="loginView" class="card glass">
+    <h2>Teacher login</h2>
+    <p class="muted">Sign in with the email and password created in Firebase Authentication.</p>
     <form id="loginForm" autocomplete="on">
-      <label>ইমেইল<input id="email" type="email" required autocomplete="username"></label>
-      <label>পাসওয়ার্ড<input id="password" type="password" required autocomplete="current-password"></label>
-      <button class="btn primary" type="submit" id="loginBtn">লগইন</button>
+      <label>Email<input id="email" type="email" required autocomplete="username"></label>
+      <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn primary block" type="submit" id="loginBtn">Log in</button>
     </form>
     <p id="loginErr" class="err" role="alert"></p>
-    <p class="muted small-note">অ্যাপ খুলতে হবে সাইটের লিংক (https://...) দিয়ে। ফোনের ফাইল থেকে index.html সরাসরি খুললে চলবে না।</p>
+    <p class="muted small-note">Open the app from its https:// link. Opening index.html directly from your phone storage will not work.</p>
   </section>
 
-  <!-- অ্যাপ -->
   <div id="appView" hidden>
 
-    <!-- স্ক্যান -->
+    <!-- Scan -->
     <section id="tab-scan" class="tab card glass">
-      <h2>অ্যাডমিট কার্ড স্ক্যান</h2>
-      <div class="seg" id="modeSeg">
-        <button type="button" data-mode="att" class="on">✅ হাজিরা</button>
-        <button type="button" data-mode="mark">📝 মার্ক এন্ট্রি</button>
-      </div>
+      <h2>Scan admit card</h2>
+      <p class="muted">Scanning marks the student <b>present</b>, plays a beep and opens the marks form.</p>
       <div id="attBanner" class="banner" hidden></div>
       <div class="scanbox">
         <video id="video" playsinline muted></video>
         <div class="frame"></div>
-        <div id="scanHint" class="scan-hint">ক্যামেরা বন্ধ আছে</div>
+        <div id="scanHint" class="scan-hint">Camera is off</div>
       </div>
       <div class="row">
-        <button id="scanBtn" class="btn primary">📷 স্ক্যান শুরু</button>
-        <button id="stopBtn" class="btn ghost" hidden>থামান</button>
+        <button id="scanBtn" class="btn primary grow">📷 Start scanning</button>
+        <button id="stopBtn" class="btn ghost grow" hidden>Stop</button>
       </div>
+      <label class="tick plain"><input type="checkbox" id="openForm" checked><span>Open the marks form after each scan</span></label>
       <p id="scanMsg" class="muted"></p>
-      <div class="split"><span>অথবা রোল লিখে খুঁজুন</span></div>
+      <div class="split"><span>or enter roll manually</span></div>
       <div class="row">
-        <input id="manualRoll" placeholder="রোল / আইডি" inputmode="text" aria-label="রোল">
-        <button id="manualBtn" class="btn">খুলুন</button>
+        <input id="manualRoll" placeholder="Roll / ID" aria-label="Roll">
+        <button id="manualBtn" class="btn">Open</button>
       </div>
     </section>
 
-    <!-- ব্যাচ -->
+    <!-- Batches -->
     <section id="tab-batches" class="tab card glass" hidden>
       <div class="row between">
-        <h2>ব্যাচ</h2>
-        <button id="addBatchBtn" class="btn primary small">＋ নতুন ব্যাচ</button>
+        <h2>Batches</h2>
+        <button id="addBatchBtn" class="btn primary small">＋ New batch</button>
       </div>
-      <p class="muted">ব্যাচ খুলে সিট সংখ্যা দিন — সিট ভরে গেলে ওই ব্যাচে আর স্টুডেন্ট যোগ করা যাবে না। পরীক্ষার তারিখ দিলে সেদিন থেকে স্ক্যান না হওয়া স্টুডেন্টরা "অনুপস্থিত" দেখাবে।</p>
+      <p class="muted">Create a batch with its number of seats. A full batch accepts no more students. Once the exam date arrives, students who were not scanned show as absent.</p>
       <div id="batchCards" class="list"></div>
     </section>
 
-    <!-- স্টুডেন্ট -->
+    <!-- Students -->
     <section id="tab-students" class="tab card glass" hidden>
       <div class="row between">
-        <h2>স্টুডেন্ট তালিকা</h2>
-        <button id="addStuBtn" class="btn primary small">＋ নতুন</button>
+        <h2>Students</h2>
+        <button id="addStuBtn" class="btn primary small">＋ Add student</button>
       </div>
-      <select id="batchFilter" aria-label="ব্যাচ ফিল্টার"></select>
-      <input id="search" type="search" placeholder="নাম, রোল, ব্যাচ বা ক্লাস দিয়ে খুঁজুন" aria-label="খুঁজুন">
+      <select id="batchFilter" aria-label="Filter by batch"></select>
+      <input id="search" type="search" placeholder="Search by name, roll, batch or class" aria-label="Search">
       <p id="stuCount" class="muted"></p>
       <div id="stuList" class="list"></div>
     </section>
 
-    <!-- আপলোড -->
-    <section id="tab-upload" class="tab card glass" hidden>
-      <h2>Excel দিয়ে বাল্ক আপলোড</h2>
+    <!-- Excel import / export -->
+    <section id="tab-data" class="tab card glass" hidden>
+      <h2>Excel import &amp; export</h2>
+
+      <h3 class="gap">Import students</h3>
       <ol class="steps">
-        <li>ডেমো ফাইলটি নামান ও নিজের স্টুডেন্টদের তথ্য বসান।</li>
-        <li>.xlsx ফাইল সিলেক্ট করুন।</li>
-        <li>প্রিভিউ দেখে "ইমপোর্ট করুন" চাপুন।</li>
+        <li>Download the template and fill in your students.</li>
+        <li>Choose the .xlsx file.</li>
+        <li>Check the preview, then press Import.</li>
       </ol>
-      <a class="btn" href="student-demo.xlsx" download>⬇ ডেমো Excel নামান</a>
+      <a class="btn block" href="student-demo.xlsx" download>⬇ Download demo template</a>
       <label class="filebox">
         <input id="xlsFile" type="file" accept=".xlsx,.xls,.csv">
-        <span>📄 Excel ফাইল বাছাই করুন</span>
+        <span>📄 Choose Excel file</span>
       </label>
       <div id="upPreview" hidden>
         <p id="upSummary" class="muted"></p>
         <div class="tablewrap"><table id="upTable"></table></div>
         <ul id="upErrors" class="errlist"></ul>
-        <button id="importBtn" class="btn primary">ইমপোর্ট করুন</button>
+        <button id="importBtn" class="btn primary block">Import students</button>
       </div>
-      <p class="muted small-note">কলাম: Roll, Name, Batch, Class, Father, Mobile, MCQ, Practical, Viva। Batch দিলে ব্যাচটি আগে "ব্যাচ" ট্যাবে তৈরি থাকতে হবে এবং সিট বাকি থাকতে হবে।</p>
+      <p class="muted small-note">Columns: Roll, Name, Batch, Class, Father, Mobile, MCQ, Word, Excel, PPT, Viva. Only Roll and Name are required. A Batch must already exist and have free seats. Re-importing an existing Roll updates that student.</p>
+
+      <h3 class="gap">Export</h3>
+      <select id="xBatch" aria-label="Batch to export"></select>
+      <div class="row">
+        <button id="exStudents" class="btn grow">⬇ Students (re-importable)</button>
+        <button id="exResults" class="btn primary grow">⬇ Full results</button>
+      </div>
     </section>
 
-    <!-- রেজাল্ট -->
-    <section id="tab-results" class="tab card glass" hidden>
-      <h2>রেজাল্ট</h2>
-      <details class="rules" id="rulesBox">
-        <summary>⚙ পূর্ণমান ও পাশের শর্ত</summary>
-        <div id="rules" class="rulegrid"></div>
-        <label>মোট পাশ নম্বর (ঐচ্ছিক, ০ দিলে শর্ত নেই)<input id="passTotal" type="number" min="0" inputmode="decimal"></label>
-        <p class="muted small-note">কোনো বিষয়ের নিচে টিক দিলে ওই বিষয়ে পাশ নম্বর না পেলে স্টুডেন্ট মোট ফেল ধরা হবে।</p>
-        <div class="row"><button id="saveMax" class="btn small primary">সেভ করুন</button></div>
-      </details>
-      <div class="row"><button id="exportBtn" class="btn small primary">⬇ Excel এ নামান</button></div>
-      <select id="resBatch" aria-label="ব্যাচ ফিল্টার"></select>
-      <div id="resStats" class="stats"></div>
-      <div class="tablewrap"><table id="resTable"></table></div>
-    </section>
-
-    <!-- অ্যাডমিট কার্ড -->
+    <!-- Admit cards (print) -->
     <section id="tab-admit" class="tab card glass" hidden>
       <div class="noprint">
-        <h2>অ্যাডমিট কার্ড তৈরি</h2>
-        <p class="muted">এখানে কার্ডের তথ্য ঠিক করুন ও প্রিন্ট করুন। স্টুডেন্টদের নিজে ডাউনলোডের জন্য "ব্যাচ" ট্যাব থেকে ব্যাচ ধরে "ইস্যু" করুন।</p>
-        <label>প্রতিষ্ঠানের নাম<input id="aInst" maxlength="100"></label>
-        <label>পরীক্ষার নাম<input id="aExam" maxlength="100" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬"></label>
-        <label>তারিখ ও সময় (ব্যাচে তারিখ দেওয়া না থাকলে এটি ছাপা হবে)<input id="aDate" maxlength="100" placeholder="যেমন: ২৫ জানুয়ারি ২০২৭, সকাল ১০:০০"></label>
-        <label>কেন্দ্র / ভেন্যু<input id="aVenue" maxlength="100"></label>
-        <label>নির্দেশনা<textarea id="aNote" rows="3" maxlength="300"></textarea></label>
-        <div class="row"><button id="aSave" class="btn small">তথ্য সেভ রাখুন</button></div>
-        <h3 class="gap">কাদের কার্ড?</h3>
-        <select id="aBatch" aria-label="ব্যাচ"></select>
-        <label>নির্দিষ্ট রোল (ঐচ্ছিক, কমা দিয়ে আলাদা করুন)<input id="aRolls" placeholder="যেমন: 1001, 1002"></label>
+        <h2>Admit cards</h2>
+        <p class="muted">Set the card details and print them here. To let students download their own card, use <b>Issue admit</b> on the Batches tab.</p>
+        <label>Institution name<input id="aInst" maxlength="100"></label>
+        <label>Exam name<input id="aExam" maxlength="100" placeholder="e.g. Final Examination 2027"></label>
+        <label>Date &amp; time (used when the batch has no exam date)<input id="aDate" maxlength="100"></label>
+        <label>Venue<input id="aVenue" maxlength="100"></label>
+        <label>Instructions<textarea id="aNote" rows="3" maxlength="300"></textarea></label>
+        <div class="row"><button id="aSave" class="btn small">Save details</button></div>
+        <h3 class="gap">Which cards?</h3>
+        <select id="aBatch" aria-label="Batch"></select>
+        <label>Specific rolls (optional, comma separated)<input id="aRolls" placeholder="e.g. 1001, 1002"></label>
         <div class="row">
-          <button id="aGen" class="btn primary">কার্ড তৈরি করুন</button>
-          <button id="aPrint" class="btn" hidden>🖨 প্রিন্ট / PDF</button>
+          <button id="aGen" class="btn primary grow">Generate cards</button>
+          <button id="aPrint" class="btn grow" hidden>🖨 Print / PDF</button>
         </div>
         <p id="aInfo" class="muted"></p>
       </div>
       <div id="cardsArea"></div>
     </section>
+
+    <!-- Results -->
+    <section id="tab-results" class="tab card glass" hidden>
+      <h2>Results</h2>
+      <details class="rules" id="rulesBox">
+        <summary>⚙ Full marks &amp; pass conditions</summary>
+        <h3 class="gap">Full marks</h3>
+        <div id="fullMarks" class="fullgrid"></div>
+        <h3 class="gap">Pass conditions</h3>
+        <div id="rules" class="rulegrid"></div>
+        <label>Overall pass total (optional, 0 = no rule)<input id="passTotal" type="number" min="0" inputmode="decimal"></label>
+        <p class="muted small-note">Tick a subject to make it compulsory: if the student scores below its pass mark, the overall result is Fail.</p>
+        <div class="row"><button id="saveMax" class="btn small primary">Save settings</button></div>
+      </details>
+      <select id="resBatch" aria-label="Filter by batch"></select>
+      <div id="resStats" class="stats"></div>
+      <div class="tablewrap"><table id="resTable"></table></div>
+      <div class="row"><button id="exportBtn" class="btn primary block">⬇ Export results to Excel</button></div>
+    </section>
   </div>
 </main>
 
 <nav id="bottomNav" class="bottomnav glass" hidden>
-  <button data-tab="scan" class="on">📷<span>স্ক্যান</span></button>
-  <button data-tab="batches">🗂<span>ব্যাচ</span></button>
-  <button data-tab="students">👥<span>স্টুডেন্ট</span></button>
-  <button data-tab="upload">📥<span>আপলোড</span></button>
-  <button data-tab="admit">🪪<span>অ্যাডমিট</span></button>
-  <button data-tab="results">📊<span>রেজাল্ট</span></button>
+  <button data-tab="scan" class="on">📷<span>Scan</span></button>
+  <button data-tab="batches">🗂<span>Batches</span></button>
+  <button data-tab="students">👥<span>Students</span></button>
+  <button data-tab="data">📊<span>Excel</span></button>
+  <button data-tab="admit">🪪<span>Admit</span></button>
+  <button data-tab="results">🏆<span>Results</span></button>
 </nav>
 
-<!-- মার্ক ডায়ালগ -->
+<!-- Marks dialog -->
 <dialog id="markDialog" class="glass sheet">
   <form method="dialog" id="markForm">
     <div class="mk-head">
       <div class="avatar" id="mkAv"></div>
-      <div class="mk-id"><h3 id="mkName"></h3><p id="mkInfo" class="muted"></p><span id="mkAtt" class="chip"></span></div>
+      <div class="mk-id"><h3 id="mkName"></h3><p id="mkInfo" class="muted"></p></div>
+    </div>
+    <div class="presence">
+      <span id="mkPresent" class="pbadge"></span>
+      <button type="button" id="mkTogglePresent" class="btn small ghost"></button>
     </div>
     <div id="mkSubjects"></div>
     <div class="sumbox">
-      <div><small>সর্বমোট</small><div class="big"><strong id="mkTotal">—</strong><span id="mkFull"></span></div></div>
+      <div><small>Grand total</small><div class="big"><strong id="mkTotal">—</strong><span id="mkFull"></span></div></div>
       <span id="mkResult" class="badge"></span>
     </div>
     <p id="mkNote" class="muted small-note"></p>
     <p id="mkErr" class="err" role="alert"></p>
     <div class="row">
-      <button type="button" id="mkSave" class="btn primary grow">✔ সেভ করুন</button>
-      <button type="button" id="mkCancel" class="btn ghost">বাতিল</button>
+      <button type="button" id="mkSave" class="btn primary grow">✔ Save marks</button>
+      <button type="button" id="mkCancel" class="btn ghost">Cancel</button>
     </div>
   </form>
 </dialog>
 
-<!-- ব্যাচ ডায়ালগ -->
+<!-- Batch dialog -->
 <dialog id="batchDialog" class="glass">
   <form method="dialog">
-    <h3 id="bTitle">নতুন ব্যাচ</h3>
-    <label>ব্যাচের নাম/নম্বর *<input id="bName" maxlength="30" placeholder="যেমন: 1 বা A"></label>
-    <label>মোট সিট (স্টুডেন্ট সংখ্যা) *<input id="bCap" type="number" min="1" inputmode="numeric"></label>
-    <label>পরীক্ষার তারিখ<input id="bDate" type="date"></label>
-    <label>সময় (ঐচ্ছিক)<input id="bTime" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></label>
+    <h3 id="bTitle">New batch</h3>
+    <label>Batch name / number *<input id="bName" maxlength="30" placeholder="e.g. 1 or A"></label>
+    <label>Total seats (number of students) *<input id="bCap" type="number" min="1" inputmode="numeric"></label>
+    <label>Exam date<input id="bDate" type="date"></label>
+    <label>Exam time (optional)<input id="bTime" maxlength="40" placeholder="e.g. 10:00 AM"></label>
     <p id="bErr" class="err" role="alert"></p>
     <div class="row">
-      <button type="button" id="bSave" class="btn primary">সেভ</button>
-      <button type="button" id="bDelete" class="btn danger" hidden>মুছুন</button>
-      <button type="button" id="bCancel" class="btn ghost">বাতিল</button>
+      <button type="button" id="bSave" class="btn primary">Save</button>
+      <button type="button" id="bDelete" class="btn danger" hidden>Delete</button>
+      <button type="button" id="bCancel" class="btn ghost">Cancel</button>
     </div>
   </form>
 </dialog>
 
-<!-- হাজিরা ডায়ালগ -->
+<!-- Attendance dialog -->
 <dialog id="attDialog" class="glass sheet">
   <form method="dialog">
     <h3 id="attTitle"></h3>
     <p id="attSum" class="muted"></p>
     <div id="attList" class="list attlist"></div>
     <div class="row">
-      <button type="button" id="attReset" class="btn small danger">হাজিরা রিসেট</button>
-      <button type="button" id="attClose" class="btn ghost grow">বন্ধ করুন</button>
+      <button type="button" id="attReset" class="btn small danger">Reset attendance</button>
+      <button type="button" id="attClose" class="btn ghost grow">Close</button>
     </div>
   </form>
 </dialog>
 
-<!-- স্টুডেন্ট ডায়ালগ -->
+<!-- Student dialog -->
 <dialog id="stuDialog" class="glass">
   <form method="dialog" id="stuForm">
-    <h3 id="stuTitle">নতুন স্টুডেন্ট</h3>
-    <label>রোল / আইডি *<input id="fRoll" required maxlength="40"></label>
-    <label>নাম *<input id="fName" required maxlength="80"></label>
-    <label>ব্যাচ<select id="fBatch"></select></label>
-    <label>ক্লাস<input id="fClass" maxlength="40"></label>
-    <label>পিতার নাম<input id="fFather" maxlength="80"></label>
-    <label>মোবাইল (অ্যাডমিট ডাউনলোডের জন্য দরকার)<input id="fMobile" inputmode="tel" maxlength="20"></label>
+    <h3 id="stuTitle">New student</h3>
+    <label>Roll / ID *<input id="fRoll" required maxlength="40"></label>
+    <label>Name *<input id="fName" required maxlength="80"></label>
+    <label>Batch<select id="fBatch"></select></label>
+    <label>Class<input id="fClass" maxlength="40"></label>
+    <label>Father's name<input id="fFather" maxlength="80"></label>
+    <label>Mobile (needed for admit card download)<input id="fMobile" inputmode="tel" maxlength="20"></label>
     <p id="stuErr" class="err" role="alert"></p>
     <div class="row">
-      <button type="button" id="stuSave" class="btn primary">সেভ</button>
-      <button type="button" id="stuDelete" class="btn danger" hidden>মুছুন</button>
-      <button type="button" id="stuCancel" class="btn ghost">বাতিল</button>
+      <button type="button" id="stuSave" class="btn primary">Save</button>
+      <button type="button" id="stuDelete" class="btn danger" hidden>Delete</button>
+      <button type="button" id="stuCancel" class="btn ghost">Cancel</button>
     </div>
   </form>
 </dialog>

@@ -1,4 +1,4 @@
-const CACHE = "exam-marks-v3";
+const CACHE = "exam-marks-v4";
 const SHELL = ["./", "index.html", "style.css", "script.js", "firebase-config.js", "manifest.webmanifest", "favicon.svg", "icon-192.png", "icon-512.png", "student-demo.xlsx"];
 const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
