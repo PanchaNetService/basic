@@ -181,3 +181,63 @@ textarea{width:100%;margin-top:4px;padding:12px 14px;font:inherit;color:var(--te
   #cardsArea{grid-template-columns:1fr 1fr;gap:6mm;margin:0}
   .acard{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---- v3: ব্যাচ, হাজিরা, মার্ক এন্ট্রি, পাশের শর্ত ---- */
+.bottomnav{grid-template-columns:repeat(6,1fr);padding:4px}
+.bottomnav button{font-size:1.05rem;padding:5px 0}
+.bottomnav button span{font-size:.64rem}
+.grow{flex:1}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--accent);flex-shrink:0}
+.chip.bad{background:color-mix(in srgb,var(--danger) 32%,transparent)}
+.chip.warn{background:color-mix(in srgb,#f59e0b 35%,transparent)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:10px;border-radius:16px;background:var(--field);border:1px solid var(--glass-border)}
+.seg button{padding:10px;font:inherit;font-weight:600;color:var(--muted);background:none;border:0;border-radius:12px;cursor:pointer;transition:background .3s,color .3s}
+.seg button.on{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.banner{padding:12px 14px;margin-bottom:10px;border-radius:14px;font-weight:600;text-align:center;animation:rise .3s var(--ease)}
+.banner.ok{background:color-mix(in srgb,var(--ok) 35%,transparent);border:1px solid var(--ok)}
+.banner.info{background:color-mix(in srgb,#f59e0b 30%,transparent);border:1px solid #f59e0b}
+.banner.bad{background:color-mix(in srgb,var(--danger) 30%,transparent);border:1px solid var(--danger)}
+.banner small{display:block;font-weight:400;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--field);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s var(--ease)}
+.bar.full i{background:linear-gradient(90deg,#f59e0b,var(--danger))}
+.bcard{padding:14px;border-radius:18px;background:var(--glass-bg);border:1px solid var(--glass-border)}
+.bc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.05rem}
+.bcard p{margin:4px 0;font-size:.92rem;color:var(--muted)}
+.bcard .row{margin-top:8px}
+.rules{margin:10px 0;padding:10px 12px;border-radius:16px;background:var(--glass-bg);border:1px solid var(--glass-border)}
+.rules summary{cursor:pointer;font-weight:600}
+.rulegrid{display:grid;gap:10px;margin-top:10px}
+.rule{padding:12px;border-radius:16px;background:var(--field);border:1px solid var(--glass-border)}
+.rule-h{font-weight:700;margin-bottom:4px}
+.rule-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule-g label{margin-top:0;font-size:.85rem}
+.tick{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--danger) 14%,transparent);cursor:pointer;font-size:.9rem}
+.tick input:disabled+span{opacity:.6}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stats .chip{font-size:.85rem;padding:4px 12px}
+td.bad{color:var(--danger);font-weight:700}
+dialog.sheet{width:min(94vw,480px);max-height:92vh;overflow:auto}
+.mk-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.avatar{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:1.5rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));flex-shrink:0}
+.mk-id{min-width:0}
+.mk-id h3{margin:0;overflow:hidden;text-overflow:ellipsis}
+.mk-id p{margin:2px 0}
+.subj{padding:12px 14px;margin-bottom:10px;border-radius:18px;background:var(--glass-bg);border:1px solid var(--glass-border);transition:border-color .3s}
+.subj.ok{border-color:var(--ok)}
+.subj.no{border-color:var(--danger)}
+.sj-top{display:flex;align-items:center;gap:8px;font-weight:700}
+.sj-top .st{margin-left:auto;font-size:.82rem}
+.st.ok{color:var(--ok)}.st.no{color:var(--danger)}
+.sj-in{display:flex;align-items:center;gap:10px;margin-top:6px}
+.sj-in input{font-size:1.5rem;font-weight:700;text-align:center;padding:10px;margin:0}
+.sj-in span{color:var(--muted);white-space:nowrap}
+.subj small{color:var(--muted)}
+.sumbox{display:flex;justify-content:space-between;align-items:center;padding:14px;margin:4px 0 8px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent-2) 25%,transparent));border:1px solid var(--glass-border)}
+.sumbox .big{font-size:1.6rem}
+.sumbox .big span{font-size:1rem;color:var(--muted)}
+.badge{padding:8px 18px;border-radius:99px;font-weight:700;background:var(--field)}
+.badge.pass{background:var(--ok);color:#fff}
+.badge.fail{background:var(--danger);color:#fff}
+.attlist .stu{padding:8px 10px}
+.attsec{margin:8px 0 0;font-weight:700}

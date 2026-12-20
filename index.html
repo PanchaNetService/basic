@@ -60,6 +60,11 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     <!-- স্ক্যান -->
     <section id="tab-scan" class="tab card glass">
       <h2>অ্যাডমিট কার্ড স্ক্যান</h2>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="att" class="on">✅ হাজিরা</button>
+        <button type="button" data-mode="mark">📝 মার্ক এন্ট্রি</button>
+      </div>
+      <div id="attBanner" class="banner" hidden></div>
       <div class="scanbox">
         <video id="video" playsinline muted></video>
         <div class="frame"></div>
@@ -75,6 +80,16 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
         <input id="manualRoll" placeholder="রোল / আইডি" inputmode="text" aria-label="রোল">
         <button id="manualBtn" class="btn">খুলুন</button>
       </div>
+    </section>
+
+    <!-- ব্যাচ -->
+    <section id="tab-batches" class="tab card glass" hidden>
+      <div class="row between">
+        <h2>ব্যাচ</h2>
+        <button id="addBatchBtn" class="btn primary small">＋ নতুন ব্যাচ</button>
+      </div>
+      <p class="muted">ব্যাচ খুলে সিট সংখ্যা দিন — সিট ভরে গেলে ওই ব্যাচে আর স্টুডেন্ট যোগ করা যাবে না। পরীক্ষার তারিখ দিলে সেদিন থেকে স্ক্যান না হওয়া স্টুডেন্টরা "অনুপস্থিত" দেখাবে।</p>
+      <div id="batchCards" class="list"></div>
     </section>
 
     <!-- স্টুডেন্ট -->
@@ -108,23 +123,22 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
         <ul id="upErrors" class="errlist"></ul>
         <button id="importBtn" class="btn primary">ইমপোর্ট করুন</button>
       </div>
-      <p class="muted small-note">কলাম: Roll, Name, Batch, Class, Father, Mobile, MCQ, Practical, Viva (Batch, Class, Father, Mobile ও শেষ তিনটি ঐচ্ছিক)।</p>
+      <p class="muted small-note">কলাম: Roll, Name, Batch, Class, Father, Mobile, MCQ, Practical, Viva। Batch দিলে ব্যাচটি আগে "ব্যাচ" ট্যাবে তৈরি থাকতে হবে এবং সিট বাকি থাকতে হবে।</p>
     </section>
 
     <!-- রেজাল্ট -->
     <section id="tab-results" class="tab card glass" hidden>
       <h2>রেজাল্ট</h2>
-      <div class="maxrow">
-        <label>MCQ পূর্ণমান<input id="maxMcq" type="number" min="0" inputmode="decimal"></label>
-        <label>Practical পূর্ণমান<input id="maxPrac" type="number" min="0" inputmode="decimal"></label>
-        <label>Viva পূর্ণমান<input id="maxViva" type="number" min="0" inputmode="decimal"></label>
-      </div>
-      <div class="row">
-        <button id="saveMax" class="btn small">পূর্ণমান সেভ</button>
-        <button id="exportBtn" class="btn small primary">⬇ Excel এ নামান</button>
-      </div>
+      <details class="rules" id="rulesBox">
+        <summary>⚙ পূর্ণমান ও পাশের শর্ত</summary>
+        <div id="rules" class="rulegrid"></div>
+        <label>মোট পাশ নম্বর (ঐচ্ছিক, ০ দিলে শর্ত নেই)<input id="passTotal" type="number" min="0" inputmode="decimal"></label>
+        <p class="muted small-note">কোনো বিষয়ের নিচে টিক দিলে ওই বিষয়ে পাশ নম্বর না পেলে স্টুডেন্ট মোট ফেল ধরা হবে।</p>
+        <div class="row"><button id="saveMax" class="btn small primary">সেভ করুন</button></div>
+      </details>
+      <div class="row"><button id="exportBtn" class="btn small primary">⬇ Excel এ নামান</button></div>
       <select id="resBatch" aria-label="ব্যাচ ফিল্টার"></select>
-      <p id="resStats" class="muted"></p>
+      <div id="resStats" class="stats"></div>
       <div class="tablewrap"><table id="resTable"></table></div>
     </section>
 
@@ -132,10 +146,10 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     <section id="tab-admit" class="tab card glass" hidden>
       <div class="noprint">
         <h2>অ্যাডমিট কার্ড তৈরি</h2>
-        <p class="muted">প্রতিটি কার্ডে স্টুডেন্টের রোলের QR কোড থাকবে — স্ক্যান ট্যাব এটি সরাসরি পড়তে পারবে।</p>
+        <p class="muted">এখানে কার্ডের তথ্য ঠিক করুন ও প্রিন্ট করুন। স্টুডেন্টদের নিজে ডাউনলোডের জন্য "ব্যাচ" ট্যাব থেকে ব্যাচ ধরে "ইস্যু" করুন।</p>
         <label>প্রতিষ্ঠানের নাম<input id="aInst" maxlength="100"></label>
         <label>পরীক্ষার নাম<input id="aExam" maxlength="100" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬"></label>
-        <label>তারিখ ও সময়<input id="aDate" maxlength="100" placeholder="যেমন: ২৫ জানুয়ারি ২০২৭, সকাল ১০:০০"></label>
+        <label>তারিখ ও সময় (ব্যাচে তারিখ দেওয়া না থাকলে এটি ছাপা হবে)<input id="aDate" maxlength="100" placeholder="যেমন: ২৫ জানুয়ারি ২০২৭, সকাল ১০:০০"></label>
         <label>কেন্দ্র / ভেন্যু<input id="aVenue" maxlength="100"></label>
         <label>নির্দেশনা<textarea id="aNote" rows="3" maxlength="300"></textarea></label>
         <div class="row"><button id="aSave" class="btn small">তথ্য সেভ রাখুন</button></div>
@@ -155,6 +169,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 
 <nav id="bottomNav" class="bottomnav glass" hidden>
   <button data-tab="scan" class="on">📷<span>স্ক্যান</span></button>
+  <button data-tab="batches">🗂<span>ব্যাচ</span></button>
   <button data-tab="students">👥<span>স্টুডেন্ট</span></button>
   <button data-tab="upload">📥<span>আপলোড</span></button>
   <button data-tab="admit">🪪<span>অ্যাডমিট</span></button>
@@ -162,18 +177,52 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 </nav>
 
 <!-- মার্ক ডায়ালগ -->
-<dialog id="markDialog" class="glass">
+<dialog id="markDialog" class="glass sheet">
   <form method="dialog" id="markForm">
-    <h3 id="mkName"></h3>
-    <p id="mkInfo" class="muted"></p>
-    <label>MCQ <small id="mkMaxMcq"></small><input id="mkMcq" type="number" step="0.5" min="0" inputmode="decimal"></label>
-    <label>Practical <small id="mkMaxPrac"></small><input id="mkPrac" type="number" step="0.5" min="0" inputmode="decimal"></label>
-    <label>Viva <small id="mkMaxViva"></small><input id="mkViva" type="number" step="0.5" min="0" inputmode="decimal"></label>
-    <p class="total">মোট: <strong id="mkTotal">—</strong></p>
+    <div class="mk-head">
+      <div class="avatar" id="mkAv"></div>
+      <div class="mk-id"><h3 id="mkName"></h3><p id="mkInfo" class="muted"></p><span id="mkAtt" class="chip"></span></div>
+    </div>
+    <div id="mkSubjects"></div>
+    <div class="sumbox">
+      <div><small>সর্বমোট</small><div class="big"><strong id="mkTotal">—</strong><span id="mkFull"></span></div></div>
+      <span id="mkResult" class="badge"></span>
+    </div>
+    <p id="mkNote" class="muted small-note"></p>
     <p id="mkErr" class="err" role="alert"></p>
     <div class="row">
-      <button type="button" id="mkSave" class="btn primary">সেভ করুন</button>
+      <button type="button" id="mkSave" class="btn primary grow">✔ সেভ করুন</button>
       <button type="button" id="mkCancel" class="btn ghost">বাতিল</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ব্যাচ ডায়ালগ -->
+<dialog id="batchDialog" class="glass">
+  <form method="dialog">
+    <h3 id="bTitle">নতুন ব্যাচ</h3>
+    <label>ব্যাচের নাম/নম্বর *<input id="bName" maxlength="30" placeholder="যেমন: 1 বা A"></label>
+    <label>মোট সিট (স্টুডেন্ট সংখ্যা) *<input id="bCap" type="number" min="1" inputmode="numeric"></label>
+    <label>পরীক্ষার তারিখ<input id="bDate" type="date"></label>
+    <label>সময় (ঐচ্ছিক)<input id="bTime" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></label>
+    <p id="bErr" class="err" role="alert"></p>
+    <div class="row">
+      <button type="button" id="bSave" class="btn primary">সেভ</button>
+      <button type="button" id="bDelete" class="btn danger" hidden>মুছুন</button>
+      <button type="button" id="bCancel" class="btn ghost">বাতিল</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- হাজিরা ডায়ালগ -->
+<dialog id="attDialog" class="glass sheet">
+  <form method="dialog">
+    <h3 id="attTitle"></h3>
+    <p id="attSum" class="muted"></p>
+    <div id="attList" class="list attlist"></div>
+    <div class="row">
+      <button type="button" id="attReset" class="btn small danger">হাজিরা রিসেট</button>
+      <button type="button" id="attClose" class="btn ghost grow">বন্ধ করুন</button>
     </div>
   </form>
 </dialog>
@@ -184,11 +233,10 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
     <h3 id="stuTitle">নতুন স্টুডেন্ট</h3>
     <label>রোল / আইডি *<input id="fRoll" required maxlength="40"></label>
     <label>নাম *<input id="fName" required maxlength="80"></label>
-    <label>ব্যাচ<input id="fBatch" list="batchList" maxlength="40" placeholder="যেমন: 1, 2, A"></label>
-    <datalist id="batchList"></datalist>
+    <label>ব্যাচ<select id="fBatch"></select></label>
     <label>ক্লাস<input id="fClass" maxlength="40"></label>
     <label>পিতার নাম<input id="fFather" maxlength="80"></label>
-    <label>মোবাইল<input id="fMobile" inputmode="tel" maxlength="20"></label>
+    <label>মোবাইল (অ্যাডমিট ডাউনলোডের জন্য দরকার)<input id="fMobile" inputmode="tel" maxlength="20"></label>
     <p id="stuErr" class="err" role="alert"></p>
     <div class="row">
       <button type="button" id="stuSave" class="btn primary">সেভ</button>

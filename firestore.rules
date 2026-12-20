@@ -1,15 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // শুধু লগইন করা শিক্ষক পড়তে/লিখতে পারবে
-    match /students/{id} {
-      allow read, write: if request.auth != null;
+    // শিক্ষক/অ্যাডমিন (লগইন করা) — সব পড়া ও লেখা
+    match /students/{id} { allow read, write: if request.auth != null; }
+    match /batches/{id}  { allow read, write: if request.auth != null; }
+    match /settings/{id} { allow read, write: if request.auth != null; }
+
+    // স্টুডেন্ট পোর্টাল: কার্ডের আইডি (রোল-মোবাইল) জানা থাকলে একটি কার্ড পড়তে পারবে।
+    // তালিকা দেখা (list) বন্ধ, তাই কেউ সব কার্ড একসাথে নামাতে পারবে না।
+    match /admitCards/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if request.auth != null;
     }
-    match /settings/{id} {
-      allow read, write: if request.auth != null;
-    }
-    match /{document=**} {
-      allow read, write: if false;
-    }
+
+    match /{document=**} { allow read, write: if false; }
   }
 }
