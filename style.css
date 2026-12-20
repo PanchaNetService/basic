@@ -257,3 +257,5 @@ dialog.sheet{width:min(94vw,480px);max-height:92vh;overflow:auto}
 .fullgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .fullgrid label{margin:0;font-size:.82rem}
 h3.gap{margin:18px 0 6px}
+
+.ver{font-size:.65rem;color:var(--muted);border:1px solid var(--glass-border);padding:0 7px;border-radius:99px}
