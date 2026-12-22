@@ -31,7 +31,7 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
 <header class="topbar glass">
-  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1><span class="ver">v7</span></div>
+  <div class="brand"><img src="favicon.svg" alt="" width="30" height="30"><h1>Exam Marks</h1><span class="ver">v8</span></div>
   <div class="top-actions">
     <span id="roleChip" class="ver" hidden></span>
     <button id="installBtn" class="btn small" hidden>Install</button>
@@ -56,11 +56,18 @@ setTimeout(function(){ if(!window.__appReady){ var e=document.getElementById('lo
 
   <!-- Signed in but no role -->
   <section id="noRole" class="card glass" hidden>
-    <h2>No access yet</h2>
-    <p class="muted">You are signed in, but your account has no role. Ask the admin to give you access and send them this ID:</p>
-    <code id="myUid" class="uid"></code>
-    <div class="row"><button id="copyUid" class="btn small">Copy ID</button></div>
-    <p class="muted small-note">First-time owner setup: Firebase Console → Firestore Database → start a collection named <b>users</b> → Document ID = the ID above → add field <b>role</b> (string) = <b>admin</b>. Then refresh this page.</p>
+    <h2>Welcome 👋</h2>
+    <div id="claimBox" hidden>
+      <p class="muted">No admin has been set up yet. Tap the button to become the Admin of this app.</p>
+      <button id="claimBtn" class="btn primary block">👑 Make me Admin</button>
+      <p id="claimErr" class="err" role="alert"></p>
+    </div>
+    <div id="needRole" hidden>
+      <p class="muted">Your account has no access yet. Ask the Admin to add you, then refresh this page.</p>
+      <p class="muted small-note">Your ID (send it to the Admin if asked):</p>
+      <code id="myUid" class="uid"></code>
+      <div class="row"><button id="copyUid" class="btn small">Copy ID</button></div>
+    </div>
   </section>
 
   <div id="appView" hidden>

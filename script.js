@@ -179,6 +179,9 @@ onAuthStateChanged(auth, async (user) => {
     role = null; unsubscribe();
     $("#appView").hidden = true; $("#bottomNav").hidden = true; $("#roleChip").hidden = true;
     $("#myUid").textContent = user.uid; $("#noRole").hidden = false;
+    let ownerExists = false;
+    try { ownerExists = (await getDoc(doc(db, "meta", "owner"))).exists(); } catch { ownerExists = false; }
+    $("#claimBox").hidden = ownerExists; $("#needRole").hidden = !ownerExists;
     return;
   }
   role = r; document.body.dataset.role = r;
@@ -186,6 +189,21 @@ onAuthStateChanged(auth, async (user) => {
   $("#noRole").hidden = true; $("#appView").hidden = false; $("#bottomNav").hidden = false;
   showTab("scan");
   subscribe();
+});
+$("#claimBtn").addEventListener("click", async () => {
+  const u = auth.currentUser, btn = $("#claimBtn");
+  if (!u) return;
+  btn.disabled = true; $("#claimErr").textContent = "";
+  try {
+    const wb = writeBatch(db);
+    wb.set(doc(db, "users", u.uid), { email: u.email || "", role: "admin", createdAt: serverTimestamp() });
+    wb.set(doc(db, "meta", "owner"), { uid: u.uid, email: u.email || "", createdAt: serverTimestamp() });
+    await wb.commit();
+    location.reload();
+  } catch {
+    $("#claimErr").textContent = "Could not set up the admin. First publish the latest firestore.rules in Firebase → Firestore → Rules, then try again.";
+    btn.disabled = false;
+  }
 });
 $("#copyUid").addEventListener("click", () => { navigator.clipboard?.writeText($("#myUid").textContent).then(() => toast("ID copied")).catch(() => {}); });
 function subscribe() {

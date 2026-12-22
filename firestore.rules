@@ -2,15 +2,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Role of the signed-in user, stored in users/{uid}.role = "admin" | "editor"
-    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function isAdmin()  { return request.auth != null && me().role == 'admin'; }
-    function isEditor() { return request.auth != null && me().role == 'editor'; }
+    function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function ownerPath() { return /databases/$(database)/documents/meta/owner; }
+    function isAdmin()  { return request.auth != null && exists(userPath()) && get(userPath()).data.role == 'admin'; }
+    function isEditor() { return request.auth != null && exists(userPath()) && get(userPath()).data.role == 'editor'; }
 
-    // Role records: everyone can read their own; only admins manage them
+    // Who is the first admin? The first person to tap "Make me Admin" - this works only once.
+    match /meta/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && id == 'owner'
+        && request.resource.data.uid == request.auth.uid
+        && !exists(ownerPath());
+      allow update, delete: if false;
+    }
+
+    // Role records
     match /users/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
+      allow create: if isAdmin() || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.role == 'admin'
+        && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && !exists(ownerPath()));
+      allow update, delete: if isAdmin();
     }
 
     // Students: admin = everything. Editor = read, and update ONLY marks + attendance fields.

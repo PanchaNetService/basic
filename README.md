@@ -7,11 +7,10 @@
 4. Add your site domain to Authentication -> Settings -> Authorized domains.
 5. Host this folder on GitHub Pages or Netlify (HTTPS is required for the camera).
 
-## First admin (owner)
-1. Create your own user in Authentication -> Users (email + password) and log in to the app once.
-2. The app shows "No access yet" with your user ID. Copy it.
-3. Firestore Database -> Start collection `users` -> Document ID = your user ID -> field `role` (string) = `admin`.
-4. Refresh the app. You are now Admin.
+## First admin (owner) - one tap
+1. Publish the latest `firestore.rules` (Firestore -> Rules).
+2. Create your own user in Authentication -> Users (email + password) and log in to the app.
+3. Tap the big "Make me Admin" button. This works only once - after that nobody else can claim it. Do it before sharing the site link.
 
 ## Roles
 - Admin: everything - batches, students, Excel import/export, admit cards, results settings, team management, bulk delete.
